@@ -1,0 +1,2046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1E0A3C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cloud Architect">
+<meta name="description" content="Complete cloud architect knowledge base — GCP, AWS, Azure, networking, databases, Kubernetes, security, compliance, cost, and business skills.">
+<title>Cloud Architect's Complete Handbook</title>
+<link rel="manifest" href="#" id="manifest-link">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════
+   DESIGN TOKENS
+   ═══════════════════════════════════════════════ */
+:root {
+  --c-bg:        #0C0816;
+  --c-surface:   #140D24;
+  --c-raised:    #1C1233;
+  --c-overlay:   #241840;
+  --c-border:    rgba(139,92,246,.15);
+  --c-border-hi: rgba(139,92,246,.35);
+  --c-v900:#1E0A3C; --c-v800:#2D1260; --c-v700:#4C1D95;
+  --c-v600:#6D28D9; --c-v500:#7C3AED; --c-v400:#8B5CF6;
+  --c-v300:#A78BFA; --c-v200:#C4B5FD; --c-v100:#EDE9FE;
+  --t-primary:#F0EAFF; --t-secondary:#BEB0E8; --t-muted:#8B7DB5;
+  --t-accent:#A78BFA;  --t-code:#C4B5FD;
+  --ts-xs:.75rem; --ts-sm:1rem; --ts-md:1.333rem; --ts-lg:2.369rem;
+  --f-display:'Syne',sans-serif; --f-mono:'IBM Plex Mono',monospace;
+  --s-1:8px; --s-2:16px; --s-3:24px; --s-4:32px; --s-5:40px; --s-6:48px;
+  --shadow-xs:0 1px 3px rgba(0,0,0,.4),0 0 0 1px rgba(139,92,246,.08);
+  --shadow-sm:0 4px 12px rgba(0,0,0,.5),0 0 0 1px rgba(139,92,246,.10);
+  --shadow-md:0 8px 24px rgba(0,0,0,.6),0 0 0 1px rgba(139,92,246,.12),0 2px 4px rgba(139,92,246,.08);
+  --shadow-lg:0 20px 48px rgba(0,0,0,.7),0 0 0 1px rgba(139,92,246,.15);
+  --shadow-glow:0 0 20px rgba(124,58,237,.25),0 0 40px rgba(124,58,237,.12);
+  --radius-sm:6px; --radius-md:10px; --radius-lg:16px; --radius-xl:24px;
+  --nav-h:24px; --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;}
+body{
+  background:var(--c-bg);color:var(--t-primary);
+  font-family:var(--f-mono);font-size:var(--ts-sm);line-height:1.6;
+  overflow-x:hidden;min-height:100dvh;
+  padding-bottom:calc(var(--nav-h) + var(--safe-bottom) + 56px);
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 80% 50% at 20% 0%,rgba(109,40,217,.18) 0%,transparent 60%),
+             radial-gradient(ellipse 60% 40% at 80% 100%,rgba(76,29,149,.15) 0%,transparent 60%);
+}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-thumb{background:var(--c-v700);border-radius:2px;}
+:focus-visible{outline:2px solid var(--c-v400);outline-offset:3px;border-radius:var(--radius-sm);}
+
+/* ── Layout ───────────────────────────────────── */
+.container{max-width:920px;margin:0 auto;padding:var(--s-3) var(--s-2);position:relative;z-index:1;}
+.page{display:none;animation:fadeIn .22s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── Sub-page navigation (pills) ─────────────── */
+.sub-nav{
+  display:flex;gap:6px;flex-wrap:wrap;margin-bottom:var(--s-3);
+  background:var(--c-raised);padding:4px;border-radius:var(--radius-md);
+  border:1px solid var(--c-border);
+}
+.sub-btn{
+  min-height:44px;padding:8px 14px;border:none;border-radius:var(--radius-sm);
+  background:transparent;color:var(--t-secondary);font-family:var(--f-display);
+  font-size:var(--ts-xs);font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  cursor:pointer;transition:all .18s ease;white-space:nowrap;
+}
+.sub-btn:hover{background:rgba(139,92,246,.12);color:var(--t-primary);}
+.sub-btn.active{background:var(--c-v700);color:var(--t-primary);box-shadow:var(--shadow-sm),0 0 16px rgba(109,40,217,.3);}
+.sub-panel{display:none;}
+.sub-panel.active{display:block;animation:fadeIn .2s ease;}
+
+/* Mobile sub-nav: scroll horizontally, don't wrap */
+@media(max-width:640px){
+  .sub-nav{
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    padding:4px 4px;
+    gap:4px;
+    /* hide scrollbar but keep functional */
+    scrollbar-width:none;
+  }
+  .sub-nav::-webkit-scrollbar{display:none;}
+  .sub-btn{
+    flex-shrink:0;
+    padding:8px 12px;
+    font-size:10px;
+    white-space:nowrap;
+  }
+}
+
+/* ── Bottom Navigation ────────────────────────── */
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:100;
+  background:rgba(12,8,22,.94);backdrop-filter:blur(24px) saturate(180%);
+  border-top:1px solid var(--c-border);
+  box-shadow:0 -8px 32px rgba(0,0,0,.5);
+  padding-bottom:var(--safe-bottom);
+}
+.nav-inner{display:flex;height:calc(var(--nav-h) + 52px);align-items:stretch;}
+.nav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:44px;padding:var(--s-1) 4px;gap:4px;cursor:pointer;
+  background:transparent;border:none;color:var(--t-muted);
+  font-family:var(--f-display);font-size:9px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;transition:color .2s;position:relative;
+}
+.nav-item.active{color:var(--t-accent);}
+.nav-item.active::before{
+  content:'';position:absolute;top:0;left:15%;right:15%;height:2px;
+  background:linear-gradient(90deg,transparent,var(--c-v400),transparent);
+  box-shadow:0 0 12px var(--c-v500),0 0 24px rgba(124,58,237,.4);
+}
+.nav-icon-wrap{
+  width:36px;height:28px;display:flex;align-items:center;justify-content:center;
+  border-radius:var(--radius-sm);transition:background .2s,box-shadow .2s;
+}
+.nav-item.active .nav-icon-wrap{background:rgba(124,58,237,.18);box-shadow:0 0 0 1px rgba(139,92,246,.25);}
+.nav-item:hover:not(.active){color:var(--t-secondary);}
+.nav-item:hover:not(.active) .nav-icon-wrap{background:rgba(139,92,246,.08);}
+.nav-icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
+
+/* ── Cards ─────────────────────────────────────── */
+.card{background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--radius-lg);padding:var(--s-3);box-shadow:var(--shadow-md);position:relative;overflow:visible;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(139,92,246,.3),transparent);border-radius:var(--radius-lg) var(--radius-lg) 0 0;}
+.card-sm{background:var(--c-raised);border:1px solid var(--c-border);border-radius:var(--radius-md);padding:var(--s-2);box-shadow:var(--shadow-sm);}
+.card+.card,.card-sm+.card-sm{margin-top:var(--s-2);}
+
+/* ── Typography ────────────────────────────────── */
+h1,h2,h3,.display{font-family:var(--f-display);letter-spacing:-.02em;line-height:1.1;}
+.section-eyebrow{font-family:var(--f-mono);font-size:var(--ts-xs);color:var(--t-accent);letter-spacing:.12em;text-transform:uppercase;font-weight:500;margin-bottom:var(--s-1);}
+.section-title{font-size:var(--ts-lg);font-family:var(--f-display);font-weight:800;background:linear-gradient(135deg,#F0EAFF 0%,#A78BFA 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;}
+.section-sub{font-size:var(--ts-sm);color:var(--t-secondary);margin-top:var(--s-1);line-height:1.5;}
+.h3{font-family:var(--f-display);font-size:var(--ts-md);font-weight:700;color:var(--t-primary);margin-bottom:var(--s-1);}
+.h4{font-family:var(--f-display);font-size:var(--ts-sm);font-weight:700;color:var(--t-primary);margin-bottom:8px;}
+
+/* ── Badges ─────────────────────────────────────── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:100px;font-family:var(--f-display);font-size:var(--ts-xs);font-weight:700;letter-spacing:.04em;text-transform:uppercase;}
+.bv{background:rgba(109,40,217,.25);color:var(--c-v200);border:1px solid rgba(139,92,246,.3);}
+.bg{background:rgba(16,185,129,.15);color:#6EE7B7;border:1px solid rgba(16,185,129,.3);}
+.ba{background:rgba(245,158,11,.12);color:#FCD34D;border:1px solid rgba(245,158,11,.25);}
+.br{background:rgba(239,68,68,.12);color:#FCA5A5;border:1px solid rgba(239,68,68,.25);}
+.bb{background:rgba(59,130,246,.12);color:#93C5FD;border:1px solid rgba(59,130,246,.25);}
+.bc{background:rgba(6,182,212,.12);color:#67E8F9;border:1px solid rgba(6,182,212,.25);}
+
+/* ── Checklist ──────────────────────────────────── */
+.checklist{list-style:none;display:flex;flex-direction:column;gap:var(--s-1);}
+.checklist li{display:grid;grid-template-columns:20px 1fr;gap:var(--s-1);align-items:start;font-size:var(--ts-sm);color:var(--t-secondary);padding:6px 0;border-bottom:1px solid rgba(139,92,246,.06);}
+.checklist li:last-child{border-bottom:none;}
+.ci{width:16px;height:16px;margin-top:2px;flex-shrink:0;}
+.ci.ok{color:#6EE7B7;} .ci.wn{color:#FCD34D;} .ci.ct{color:#FCA5A5;}
+
+/* ── Log Grid ────────────────────────────────────── */
+.log-grid{display:grid;grid-template-columns:auto auto 1fr auto;font-family:var(--f-mono);font-size:var(--ts-xs);border:1px solid var(--c-border);border-radius:var(--radius-md);overflow:hidden;}
+.log-row{display:contents;}
+.log-row>*{padding:8px var(--s-1);border-bottom:1px solid rgba(139,92,246,.08);display:flex;align-items:center;}
+.log-row:last-child>*{border-bottom:none;}
+.log-row:nth-child(odd)>*{background:rgba(139,92,246,.03);}
+.log-ts{color:var(--t-muted);white-space:nowrap;} .log-msg{color:var(--t-secondary);}
+.log-svc{color:var(--t-muted);white-space:nowrap;font-size:10px;justify-content:flex-end;}
+.log-level{font-weight:500;white-space:nowrap;padding-right:var(--s-1);}
+.log-level.info{color:var(--c-v300);} .log-level.warn{color:#FCD34D;} .log-level.error{color:#FCA5A5;} .log-level.debug{color:var(--t-muted);}
+
+/* ── Tables ─────────────────────────────────────── */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:var(--radius-md);/* subtle scroll hint on mobile */}
+.tbl-wrap::-webkit-scrollbar{height:3px;}
+.tbl-wrap::-webkit-scrollbar-thumb{background:var(--c-v700);border-radius:2px;}
+.tbl{width:100%;min-width:480px;border-collapse:collapse;font-size:var(--ts-xs);}
+.tbl th{text-align:left;padding:9px 10px;color:var(--t-accent);font-family:var(--f-display);font-size:var(--ts-xs);letter-spacing:.06em;text-transform:uppercase;border-bottom:2px solid var(--c-border-hi);white-space:nowrap;}
+.tbl td{padding:9px 10px;color:var(--t-secondary);border-bottom:1px solid rgba(139,92,246,.06);vertical-align:top;line-height:1.5;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:nth-child(even) td{background:rgba(139,92,246,.03);}
+/* Compact table variant for very wide tables */
+.tbl.tbl-compact th,.tbl.tbl-compact td{padding:7px 8px;font-size:11px;}
+
+/* ── Sub-nav — horizontal scroll on mobile ──────── */
+
+/* ── Code ────────────────────────────────────────── */
+.code{background:rgba(0,0,0,.45);border:1px solid var(--c-border);border-radius:var(--radius-md);padding:var(--s-2);font-family:var(--f-mono);font-size:var(--ts-xs);color:var(--t-code);line-height:1.7;overflow-x:auto;margin:var(--s-2) 0;}
+.code .cm{color:var(--t-muted);} .code .kw{color:#C4B5FD;} .code .st{color:#86EFAC;} .code .vl{color:#FCD34D;} .code .fn{color:#93C5FD;}
+
+/* ── Timeline ────────────────────────────────────── */
+.timeline{position:relative;padding-left:var(--s-4);}
+.timeline::before{content:'';position:absolute;left:11px;top:8px;bottom:8px;width:2px;background:linear-gradient(to bottom,var(--c-v600),transparent);}
+.phase-item{position:relative;margin-bottom:var(--s-3);}
+.phase-item::before{content:'';position:absolute;left:calc(-1*var(--s-4) + 4px);top:6px;width:14px;height:14px;border-radius:50%;background:var(--c-v600);border:2px solid var(--c-v400);box-shadow:0 0 12px rgba(124,58,237,.5);}
+.phase-label{font-family:var(--f-display);font-size:var(--ts-xs);font-weight:700;color:var(--t-accent);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px;}
+.phase-title{font-family:var(--f-display);font-size:var(--ts-md);font-weight:700;color:var(--t-primary);margin-bottom:var(--s-1);}
+.phase-body{font-size:var(--ts-sm);color:var(--t-secondary);line-height:1.6;}
+
+/* ── Grid patterns ───────────────────────────────── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2);}
+.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-2);}
+.pattern-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:var(--s-2);margin-top:var(--s-2);}
+@media(max-width:640px){.two-col,.three-col{grid-template-columns:1fr;}.pattern-grid{grid-template-columns:1fr;}}
+
+/* ── Pattern card ────────────────────────────────── */
+.pat-card{background:var(--c-raised);border:1px solid var(--c-border);border-radius:var(--radius-md);padding:var(--s-2);transition:border-color .2s,box-shadow .2s;}
+.pat-card:hover{border-color:var(--c-border-hi);box-shadow:var(--shadow-glow);}
+.pat-icon{font-size:22px;margin-bottom:8px;}
+.pat-name{font-family:var(--f-display);font-size:var(--ts-sm);font-weight:700;color:var(--t-primary);margin-bottom:4px;}
+.pat-desc{font-size:var(--ts-xs);color:var(--t-secondary);line-height:1.5;}
+
+/* ── Select ──────────────────────────────────────── */
+.sel-wrap{position:relative;display:inline-flex;align-items:center;}
+.sel-wrap::after{content:'';position:absolute;right:12px;top:50%;transform:translateY(-50%);width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--c-v400);pointer-events:none;}
+select{appearance:none;-webkit-appearance:none;min-height:44px;padding:10px 36px 10px 14px;background:var(--c-raised);border:1px solid var(--c-border);border-radius:var(--radius-sm);color:var(--t-primary);font-family:var(--f-display);font-size:var(--ts-sm);cursor:pointer;transition:border-color .2s;width:100%;}
+select:hover{border-color:var(--c-border-hi);}
+select:focus{border-color:var(--c-v500);outline:2px solid var(--c-v400);outline-offset:2px;}
+
+/* ── Accordion ───────────────────────────────────── */
+.acc-item{border:1px solid var(--c-border);border-radius:var(--radius-md);margin-bottom:var(--s-1);overflow:hidden;transition:border-color .2s;}
+.acc-item.open{border-color:var(--c-border-hi);}
+.acc-trigger{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;padding:12px var(--s-2);background:var(--c-raised);border:none;color:var(--t-primary);font-family:var(--f-display);font-size:var(--ts-sm);font-weight:600;cursor:pointer;text-align:left;gap:var(--s-2);transition:background .2s;}
+.acc-trigger:hover{background:var(--c-overlay);}
+.acc-arrow{width:16px;height:16px;flex-shrink:0;transition:transform .25s;color:var(--t-muted);}
+.acc-item.open .acc-arrow{transform:rotate(180deg);color:var(--t-accent);}
+.acc-body{display:none;padding:var(--s-2);background:var(--c-surface);border-top:1px solid var(--c-border);}
+.acc-item.open .acc-body{display:block;animation:fadeIn .2s ease;}
+
+/* ── Progress ────────────────────────────────────── */
+.prog-bar{height:4px;background:var(--c-raised);border-radius:2px;overflow:hidden;margin:var(--s-1) 0;}
+.prog-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--c-v600),var(--c-v400));transition:width .8s ease;}
+
+/* ── Hero ────────────────────────────────────────── */
+.hero{padding:var(--s-6) 0 var(--s-4);text-align:center;}
+.hero-tag{display:inline-flex;align-items:center;gap:var(--s-1);padding:6px 14px;background:rgba(109,40,217,.2);border:1px solid rgba(139,92,246,.3);border-radius:100px;font-family:var(--f-mono);font-size:var(--ts-xs);color:var(--t-accent);letter-spacing:.08em;margin-bottom:var(--s-3);}
+.hero-title{font-size:clamp(1.8rem,5vw,var(--ts-lg));font-family:var(--f-display);font-weight:800;background:linear-gradient(135deg,#F0EAFF 0%,#C4B5FD 50%,#8B5CF6 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:var(--s-2);line-height:1.05;}
+.hero-sub{font-size:var(--ts-sm);color:var(--t-secondary);max-width:580px;margin:0 auto var(--s-4);line-height:1.7;}
+.hero-stats{display:flex;justify-content:center;gap:var(--s-4);flex-wrap:wrap;}
+.stat-num{font-family:var(--f-display);font-size:var(--ts-md);font-weight:800;color:var(--t-accent);display:block;}
+.stat-label{font-size:var(--ts-xs);color:var(--t-muted);text-transform:uppercase;letter-spacing:.08em;}
+
+/* ── Utility ─────────────────────────────────────── */
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--c-border-hi),transparent);margin:var(--s-4) 0;}
+.meta-row{display:flex;align-items:center;gap:var(--s-1);flex-wrap:wrap;margin-bottom:var(--s-2);}
+.mt1{margin-top:var(--s-1);} .mt2{margin-top:var(--s-2);} .mt3{margin-top:var(--s-3);}
+.mb1{margin-bottom:var(--s-1);} .mb2{margin-bottom:var(--s-2);} .mb3{margin-bottom:var(--s-3);}
+.list-plain{list-style:none;display:flex;flex-direction:column;gap:6px;font-size:var(--ts-xs);color:var(--t-secondary);}
+.list-plain li::before{content:'· ';color:var(--t-accent);}
+
+/* ── Mobile global fixes ─────────────────────────── */
+@media(max-width:640px){
+  .container{padding:var(--s-2) var(--s-1);}
+  .card{padding:var(--s-2);}
+  .card-sm{padding:var(--s-2) var(--s-1);}
+
+  /* Domain coverage bars */
+  .domain-row{grid-template-columns:110px 1fr 36px;gap:6px;}
+  .domain-name{font-size:10px;}
+  .domain-pct{font-size:10px;}
+
+  /* Hero */
+  .hero{padding:var(--s-4) 0 var(--s-3);}
+  .hero-stats{gap:var(--s-2);}
+  .stat-item{min-width:60px;}
+
+  /* Timeline */
+  .timeline{padding-left:var(--s-3);}
+  .timeline::before{left:7px;}
+  .phase-item::before{left:calc(-1*var(--s-3) + 1px);width:12px;height:12px;}
+
+  /* Code blocks */
+  .code{font-size:10px;padding:var(--s-1);}
+
+  /* Log grid — 2 cols on mobile (hide service col) */
+  .log-grid{grid-template-columns:auto 1fr;}
+  .log-svc{display:none;}
+  .log-ts{font-size:9px;}
+  .log-level{font-size:10px;}
+  .log-msg{font-size:10px;}
+
+  /* Pattern grid single col */
+  .pat-card{padding:var(--s-1) var(--s-2);}
+  .section-title{font-size:1.8rem;}
+  .h3{font-size:1.1rem;}
+
+  /* Scroll indicator — fade on right edge of tbl-wrap */
+  .tbl-wrap{
+    position:relative;
+    margin-left:calc(-1*var(--s-1));
+    margin-right:calc(-1*var(--s-1));
+    padding:0 var(--s-1);
+  }
+}
+
+/* ── Button ──────────────────────────────────────── */
+.btn{display:inline-flex;align-items:center;gap:var(--s-1);min-height:44px;padding:10px var(--s-3);border-radius:var(--radius-sm);font-family:var(--f-display);font-size:var(--ts-sm);font-weight:700;cursor:pointer;transition:all .2s;border:none;text-decoration:none;}
+.btn-primary{background:var(--c-v600);color:#fff;box-shadow:0 4px 16px rgba(109,40,217,.4);}
+.btn-primary:hover{background:var(--c-v500);box-shadow:0 4px 24px rgba(124,58,237,.5);transform:translateY(-1px);}
+.btn-ghost{background:transparent;color:var(--t-accent);border:1px solid var(--c-border-hi);}
+.btn-ghost:hover{background:rgba(139,92,246,.1);}
+
+/* ── Tooltip/info chip ───────────────────────────── */
+.info-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:4px;background:rgba(139,92,246,.1);font-size:var(--ts-xs);color:var(--t-muted);}
+
+/* ── Domain coverage bar ─────────────────────────── */
+.domain-row{display:grid;grid-template-columns:140px 1fr 40px;gap:var(--s-1);align-items:center;margin-bottom:10px;}
+.domain-name{font-family:var(--f-display);font-size:var(--ts-xs);font-weight:600;color:var(--t-secondary);}
+.domain-pct{font-family:var(--f-display);font-size:var(--ts-xs);font-weight:700;color:var(--t-accent);text-align:right;}
+
+/* Install banner */
+.install-banner{position:fixed;top:var(--s-2);right:var(--s-2);background:var(--c-overlay);border:1px solid var(--c-border-hi);border-radius:var(--radius-md);padding:var(--s-2);box-shadow:var(--shadow-lg);z-index:200;max-width:280px;display:none;animation:fadeIn .3s ease;}
+.install-banner.show{display:block;}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════ PAGE: HOME ══ -->
+<div class="page active" id="page-home">
+<div class="container">
+
+  <div class="hero">
+    <div class="hero-tag">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      v3.0 · Complete Reference · 100% Domain Coverage
+    </div>
+    <h1 class="hero-title">Cloud Architect's<br>Complete Handbook</h1>
+    <p class="hero-sub">Every domain a production cloud architect must master — from networking fundamentals and Kubernetes internals to compliance frameworks, cost engineering, and business communication.</p>
+    <div class="hero-stats">
+      <div class="stat-item"><span class="stat-num">5</span><span class="stat-label">Nav Sections</span></div>
+      <div class="stat-item"><span class="stat-num">18</span><span class="stat-label">Domains</span></div>
+      <div class="stat-item"><span class="stat-num">3</span><span class="stat-label">Cloud Platforms</span></div>
+      <div class="stat-item"><span class="stat-num">250+</span><span class="stat-label">Checkpoints</span></div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Coverage map -->
+  <p class="section-eyebrow">Knowledge Coverage Map</p>
+  <h2 class="section-title mb2">What You'll Learn</h2>
+  <p class="section-sub mb3">This handbook spans every domain required at the senior/principal architect level. Each section maps to real interview domains, certification tracks, and day-to-day production responsibilities.</p>
+
+  <div class="card mb2">
+    <div class="domain-row"><div class="domain-name">Deployment / CI-CD</div><div class="prog-bar"><div class="prog-fill" style="width:95%"></div></div><div class="domain-pct">95%</div></div>
+    <div class="domain-row"><div class="domain-name">Cloud Platforms</div><div class="prog-bar"><div class="prog-fill" style="width:90%"></div></div><div class="domain-pct">90%</div></div>
+    <div class="domain-row"><div class="domain-name">Networking</div><div class="prog-bar"><div class="prog-fill" style="width:88%"></div></div><div class="domain-pct">88%</div></div>
+    <div class="domain-row"><div class="domain-name">Kubernetes Depth</div><div class="prog-bar"><div class="prog-fill" style="width:90%"></div></div><div class="domain-pct">90%</div></div>
+    <div class="domain-row"><div class="domain-name">Databases</div><div class="prog-bar"><div class="prog-fill" style="width:88%"></div></div><div class="domain-pct">88%</div></div>
+    <div class="domain-row"><div class="domain-name">Data / Streaming</div><div class="prog-bar"><div class="prog-fill" style="width:85%"></div></div><div class="domain-pct">85%</div></div>
+    <div class="domain-row"><div class="domain-name">Security</div><div class="prog-bar"><div class="prog-fill" style="width:90%"></div></div><div class="domain-pct">90%</div></div>
+    <div class="domain-row"><div class="domain-name">Observability</div><div class="prog-bar"><div class="prog-fill" style="width:92%"></div></div><div class="domain-pct">92%</div></div>
+    <div class="domain-row"><div class="domain-name">Cost Engineering</div><div class="prog-bar"><div class="prog-fill" style="width:88%"></div></div><div class="domain-pct">88%</div></div>
+    <div class="domain-row"><div class="domain-name">Compliance</div><div class="prog-bar"><div class="prog-fill" style="width:85%"></div></div><div class="domain-pct">85%</div></div>
+    <div class="domain-row"><div class="domain-name">Service Mesh</div><div class="prog-bar"><div class="prog-fill" style="width:85%"></div></div><div class="domain-pct">85%</div></div>
+    <div class="domain-row"><div class="domain-name">AI/ML Infra</div><div class="prog-bar"><div class="prog-fill" style="width:80%"></div></div><div class="domain-pct">80%</div></div>
+    <div class="domain-row"><div class="domain-name">Multi-Cloud/Hybrid</div><div class="prog-bar"><div class="prog-fill" style="width:82%"></div></div><div class="domain-pct">82%</div></div>
+    <div class="domain-row"><div class="domain-name">Business Skills</div><div class="prog-bar"><div class="prog-fill" style="width:80%"></div></div><div class="domain-pct">80%</div></div>
+    <div class="domain-row"><div class="domain-name">SRE / Reliability</div><div class="prog-bar"><div class="prog-fill" style="width:92%"></div></div><div class="domain-pct">92%</div></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Deployment Lifecycle -->
+  <p class="section-eyebrow">Deployment Lifecycle</p>
+  <h2 class="section-title mb2">5 Production Phases</h2>
+  <div class="timeline">
+    <div class="phase-item">
+      <div class="phase-label">Phase 01</div><div class="phase-title">Foundation & Planning</div>
+      <div class="phase-body">Define service boundaries, ownership, SLA targets, and cost envelopes. Establish IaC module structure, naming conventions, and tagging taxonomy. Review shared responsibility model for target cloud(s). Produce Architecture Decision Record.</div>
+      <div class="meta-row mt1"><span class="badge bv">Design Review</span><span class="badge bb">Threat Model</span><span class="badge ba">Cost Estimate</span></div>
+    </div>
+    <div class="phase-item">
+      <div class="phase-label">Phase 02</div><div class="phase-title">Infrastructure Provisioning</div>
+      <div class="phase-body">Apply Terraform/Pulumi modules in non-production. Validate network topology, IAM boundaries, and secret management. Run infrastructure compliance scans (Checkov, tfsec) before promotion. Review DNS and certificate setup.</div>
+      <div class="meta-row mt1"><span class="badge bg">IaC Apply</span><span class="badge bv">Policy Scan</span><span class="badge bb">Network Validation</span></div>
+    </div>
+    <div class="phase-item">
+      <div class="phase-label">Phase 03</div><div class="phase-title">Pipeline Construction</div>
+      <div class="phase-body">Build CI with unit, integration, SAST, SCA, and container scanning. Establish CD with staged rollout (canary or blue/green). Pipeline-as-code versioned with app source. Cosign image signing before registry push.</div>
+      <div class="meta-row mt1"><span class="badge bg">SAST/SCA</span><span class="badge ba">Canary Gates</span><span class="badge bv">SBOM</span></div>
+    </div>
+    <div class="phase-item">
+      <div class="phase-label">Phase 04</div><div class="phase-title">Observability Integration</div>
+      <div class="phase-body">Instrument with structured logs, distributed traces (OTel), and RED metrics. Configure alert routing, on-call schedules, and runbook links. Validate SLI dashboard coverage before go-live.</div>
+      <div class="meta-row mt1"><span class="badge bb">OTel Traces</span><span class="badge bv">SLI/SLO</span><span class="badge br">PagerDuty</span></div>
+    </div>
+    <div class="phase-item">
+      <div class="phase-label">Phase 05</div><div class="phase-title">Production Promotion & Steady State</div>
+      <div class="phase-body">Validate PRR checklist, execute traffic migration with automated rollback triggers, conduct smoke test. Open incident channel, enable RUM. Schedule T+7 post-launch review. Run chaos experiment within 30 days.</div>
+      <div class="meta-row mt1"><span class="badge bg">Go-Live</span><span class="badge ba">Smoke Test</span><span class="badge bv">Post-Mortem T+7</span></div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Architecture Patterns -->
+  <p class="section-eyebrow">Architecture Patterns</p>
+  <h2 class="section-title mb2">Core Patterns</h2>
+  <div class="pattern-grid" style="margin-top:0">
+    <div class="pat-card"><div class="pat-icon">🔵</div><div class="pat-name">Blue/Green</div><div class="pat-desc">Two identical envs. Traffic shifts atomically. Instant rollback. Doubles infra cost during cutover window.</div></div>
+    <div class="pat-card"><div class="pat-icon">🐤</div><div class="pat-name">Canary Release</div><div class="pat-desc">1%→10%→50%→100% with automated metric gates. Minimizes blast radius of defective releases.</div></div>
+    <div class="pat-card"><div class="pat-icon">🔁</div><div class="pat-name">Rolling Update</div><div class="pat-desc">Batch instance replacement. Mixed versions coexist — requires backward-compatible APIs and schemas.</div></div>
+    <div class="pat-card"><div class="pat-icon">🏗️</div><div class="pat-name">Strangler Fig</div><div class="pat-desc">Route specific paths to new microservices behind a façade. Incrementally decommission the monolith.</div></div>
+    <div class="pat-card"><div class="pat-icon">🛡️</div><div class="pat-name">Bulkhead</div><div class="pat-desc">Isolate subsystems into resource pools. Circuit breakers per downstream prevent cascade failures.</div></div>
+    <div class="pat-card"><div class="pat-icon">🌐</div><div class="pat-name">Active-Active Multi-Region</div><div class="pat-desc">Traffic from ≥2 regions simultaneously. Requires CRDT or region-sticky routing. RPO=0, RTO&lt;60s.</div></div>
+    <div class="pat-card"><div class="pat-icon">🔀</div><div class="pat-name">CQRS</div><div class="pat-desc">Separate command (write) and query (read) models. Enables independent scaling of reads vs. writes.</div></div>
+    <div class="pat-card"><div class="pat-icon">📝</div><div class="pat-name">Event Sourcing</div><div class="pat-desc">Store state as immutable event log. Derive current state by replaying events. Full audit trail built-in.</div></div>
+    <div class="pat-card"><div class="pat-icon">🕸️</div><div class="pat-name">Sidecar / Ambassador</div><div class="pat-desc">Attach auxiliary functionality (logging, mTLS, proxy) as a sidecar container. Clean separation of concerns.</div></div>
+  </div>
+
+</div>
+</div>
+
+<!-- ══════════════════════════════════════ PAGE: INFRA ══ -->
+<div class="page" id="page-infra">
+<div class="container">
+
+  <p class="section-eyebrow">Infrastructure</p>
+  <h2 class="section-title mb2">Cloud · Networking · Databases · Multi-Cloud</h2>
+
+  <div class="sub-nav" id="sub-infra">
+    <button class="sub-btn active" onclick="switchSub('infra','gcp',this)">GCP</button>
+    <button class="sub-btn" onclick="switchSub('infra','aws',this)">AWS</button>
+    <button class="sub-btn" onclick="switchSub('infra','azure',this)">Azure</button>
+    <button class="sub-btn" onclick="switchSub('infra','net',this)">Networking</button>
+    <button class="sub-btn" onclick="switchSub('infra','db',this)">Databases</button>
+    <button class="sub-btn" onclick="switchSub('infra','multi',this)">Multi-Cloud</button>
+  </div>
+
+  <!-- GCP -->
+  <div class="sub-panel active" id="infra-gcp">
+    <div class="card mb2">
+      <p class="section-eyebrow">Google Cloud Platform</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <tr><th>Service</th><th>Use When</th><th>Avoid When</th></tr>
+        <tr><td>GKE Autopilot</td><td>Container orchestration, team owns k8s expertise</td><td>DaemonSet-heavy or privileged pods required</td></tr>
+        <tr><td>Cloud Run</td><td>HTTP-driven, scale-to-zero, stateless</td><td>Long-running jobs &gt;60 min</td></tr>
+        <tr><td>Cloud Functions (2nd gen)</td><td>Event triggers, Pub/Sub, Eventarc, webhooks</td><td>Large dependencies or stateful workloads</td></tr>
+        <tr><td>Compute Engine MIG</td><td>GPU workloads, legacy OS, spot preemptible</td><td>Cloud-native microservices</td></tr>
+        <tr><td>Cloud Spanner</td><td>Global RDBMS, strong consistency, horizontal scale</td><td>Simple single-region apps — high cost overhead</td></tr>
+      </table></div>
+    </div>
+    <div class="two-col">
+      <div class="card-sm">
+        <p class="h4">IAM Structure</p>
+        <ul class="checklist">
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Workload Identity Federation — no SA key files exported</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Org → Folder → Project hierarchy per workload</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Predefined roles preferred; custom only when necessary</li>
+          <li><svg class="ci wn" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v5M8 11v1"/></svg>Org Policy constraints via Terraform (not console)</li>
+          <li><svg class="ci wn" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v5M8 11v1"/></svg>VPC Service Controls perimeter for regulated data</li>
+        </ul>
+      </div>
+      <div class="card-sm">
+        <p class="h4">Security Services</p>
+        <ul class="list-plain mt1">
+          <li>Secret Manager — CMEK-encrypted, versioned rotation</li>
+          <li>Binary Authorization — image policy at deploy time</li>
+          <li>Security Command Center — posture + threat intel</li>
+          <li>Cloud Armor — WAF + DDoS on external LB</li>
+          <li>Certificate Manager — managed TLS, ACM-equivalent</li>
+          <li>Cloud IDS — network threat detection (mirrored)</li>
+          <li>Assured Workloads — data sovereignty controls</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- AWS -->
+  <div class="sub-panel" id="infra-aws">
+    <div class="card mb2">
+      <p class="section-eyebrow">Amazon Web Services</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <tr><th>Service</th><th>Use When</th><th>Avoid When</th></tr>
+        <tr><td>EKS Managed Nodes</td><td>Kubernetes orchestration, CRD-heavy workloads</td><td>Team lacks k8s operational maturity</td></tr>
+        <tr><td>ECS Fargate</td><td>Serverless containers, AWS-native integration</td><td>Fine-grained node configuration required</td></tr>
+        <tr><td>Lambda</td><td>Event-driven, spiky traffic, &lt;15 min execution</td><td>Cold start sensitivity, large memory footprint</td></tr>
+        <tr><td>Aurora Serverless v2</td><td>Relational DB with variable traffic patterns</td><td>Steady high-concurrency — provisioned cheaper</td></tr>
+        <tr><td>DynamoDB</td><td>Single-digit ms latency, massive scale, simple access patterns</td><td>Complex relational queries, ad-hoc analytics</td></tr>
+      </table></div>
+    </div>
+    <div class="two-col">
+      <div class="card-sm">
+        <p class="h4">IAM Best Practices</p>
+        <ul class="checklist">
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>IRSA for EKS pod-level IAM — no node instance profile abuse</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>SCP guardrails at AWS Org level — deny dangerous actions</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Permission Boundaries on all developer-created roles</li>
+          <li><svg class="ci wn" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v5M8 11v1"/></svg>Access Analyzer: detect unintended external principal access</li>
+          <li><svg class="ci wn" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v5M8 11v1"/></svg>IAM Access Advisor: quarterly unused permission review</li>
+        </ul>
+      </div>
+      <div class="card-sm">
+        <p class="h4">Security Services</p>
+        <ul class="list-plain mt1">
+          <li>Secrets Manager — automatic rotation with Lambda</li>
+          <li>GuardDuty — ML-based threat detection, findings to Security Hub</li>
+          <li>Security Hub — aggregated findings, CIS benchmark scoring</li>
+          <li>CloudTrail — API audit, 90-day default + S3 archival</li>
+          <li>Inspector v2 — ECR image + Lambda function CVE scan</li>
+          <li>Macie — S3 sensitive data discovery (PII/PCI detection)</li>
+          <li>WAFv2 + Shield Advanced — managed rule groups on ALB/CF</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- AZURE -->
+  <div class="sub-panel" id="infra-azure">
+    <div class="card mb2">
+      <p class="section-eyebrow">Microsoft Azure</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <tr><th>Service</th><th>Use When</th><th>Avoid When</th></tr>
+        <tr><td>AKS</td><td>Enterprise Kubernetes, AAD/Entra integration</td><td>Fully serverless requirement</td></tr>
+        <tr><td>Container Apps</td><td>Dapr sidecar pattern, KEDA autoscaling, microservices</td><td>Custom Kubernetes operators required</td></tr>
+        <tr><td>Azure Functions</td><td>Event-driven, Service Bus / Event Grid triggers</td><td>Long compute or memory-intensive jobs</td></tr>
+        <tr><td>Cosmos DB</td><td>Globally distributed NoSQL, multi-model, SLA 99.999%</td><td>Complex relational joins, cost-sensitive workloads</td></tr>
+        <tr><td>Azure SQL Hyperscale</td><td>Large RDBMS with rapid scale, read replicas</td><td>Non-SQL or document workloads</td></tr>
+      </table></div>
+    </div>
+    <div class="two-col">
+      <div class="card-sm">
+        <p class="h4">Identity & Access</p>
+        <ul class="checklist">
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Managed Identity for all Azure resource authentication</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Azure RBAC via Management Groups hierarchy</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>PIM (Privileged Identity Management) — JIT elevation</li>
+          <li><svg class="ci wn" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v5M8 11v1"/></svg>Conditional Access: MFA + compliant device for privileged roles</li>
+          <li><svg class="ci wn" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v5M8 11v1"/></svg>Entra ID Workload Identity for AKS pods</li>
+        </ul>
+      </div>
+      <div class="card-sm">
+        <p class="h4">Security Services</p>
+        <ul class="list-plain mt1">
+          <li>Key Vault — HSM-backed secrets, RBAC access model</li>
+          <li>Defender for Cloud — CSPM + CWPP unified posture</li>
+          <li>Sentinel — cloud-native SIEM + SOAR</li>
+          <li>Monitor / Log Analytics — central log workspace</li>
+          <li>Policy + Blueprints — guardrails at subscription scale</li>
+          <li>Private Endpoints — PaaS services off public internet</li>
+          <li>DDoS Network Protection — Vnet-level volumetric defence</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- NETWORKING -->
+  <div class="sub-panel" id="infra-net">
+    <div class="card mb2">
+      <p class="section-eyebrow">Network Fundamentals</p>
+      <p class="h3">OSI Model — Architect's Lens</p>
+      <div class="tbl-wrap mt2"><table class="tbl">
+        <tr><th>Layer</th><th>Protocol/Tech</th><th>Architect Concerns</th></tr>
+        <tr><td><span class="badge bv">L7 App</span></td><td>HTTP/2, gRPC, WebSocket, TLS</td><td>API gateway placement, mTLS termination, header inspection, WAF</td></tr>
+        <tr><td><span class="badge bb">L4 Transport</span></td><td>TCP, UDP, QUIC</td><td>LB algorithm (round-robin vs. least-conn), connection limits, keepalive tuning</td></tr>
+        <tr><td><span class="badge bg">L3 Network</span></td><td>IP, ICMP, BGP, OSPF</td><td>CIDR design, route tables, BGP peering with on-prem</td></tr>
+        <tr><td><span class="badge ba">L2 Data Link</span></td><td>Ethernet, ARP, VLAN</td><td>MTU settings (jumbo frames 9000 for storage), VLAN isolation</td></tr>
+      </table></div>
+    </div>
+
+    <div class="two-col mb2">
+      <div class="card-sm">
+        <p class="h4">CIDR & Subnet Design</p>
+        <ul class="list-plain mt1">
+          <li>Allocate non-overlapping RFC-1918 ranges per region/VPC</li>
+          <li>Reserve /16 per major region — subnet in /24 blocks</li>
+          <li>Separate subnets per tier: public, private-app, private-data</li>
+          <li>Avoid 10.0.0.0/8 — conflicts with on-prem; prefer 100.64/10 or 172.16/12</li>
+          <li>Leave 20% headroom for future expansion per subnet</li>
+          <li>Secondary ranges (GKE alias IPs) need explicit allocation upfront</li>
+        </ul>
+      </div>
+      <div class="card-sm">
+        <p class="h4">Load Balancer Types</p>
+        <ul class="list-plain mt1">
+          <li><strong style="color:var(--t-accent)">L4 NLB</strong> — TCP/UDP, ultra-low latency, static IP, no HTTP awareness</li>
+          <li><strong style="color:var(--t-accent)">L7 ALB/GLB</strong> — path/header routing, TLS termination, WAF integration</li>
+          <li><strong style="color:var(--t-accent)">Anycast GLB</strong> — GCP/Cloudflare global IP, traffic routed to nearest PoP</li>
+          <li><strong style="color:var(--t-accent)">Internal LB</strong> — east-west traffic only, no public IP, VPC-scoped</li>
+          <li>Algorithm choice: round-robin (default) → least-conn (long-lived conns) → IP-hash (session affinity)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card mb2">
+      <p class="h4">DNS Architecture</p>
+      <div class="two-col mt2">
+        <div>
+          <p style="color:var(--t-accent);font-family:var(--f-display);font-size:var(--ts-xs);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Public DNS Routing Strategies</p>
+          <ul class="list-plain">
+            <li><strong style="color:var(--t-accent)">GeoDNS</strong> — route users to nearest region by IP geolocation</li>
+            <li><strong style="color:var(--t-accent)">Latency-based</strong> — AWS Route 53: actual measured latency wins</li>
+            <li><strong style="color:var(--t-accent)">Weighted</strong> — canary DNS: 5% to new region during migration</li>
+            <li><strong style="color:var(--t-accent)">Failover</strong> — health-check gated; active/passive cross-region</li>
+            <li>TTL strategy: 300s normal, lower to 60s before planned migrations</li>
+          </ul>
+        </div>
+        <div>
+          <p style="color:var(--t-accent);font-family:var(--f-display);font-size:var(--ts-xs);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Private DNS (Internal)</p>
+          <ul class="list-plain">
+            <li>Cloud DNS private zones per VPC — no DNS leakage outside</li>
+            <li>Inbound/Outbound forwarding policies for hybrid resolution</li>
+            <li>Split-horizon: same domain resolves differently inside/outside VPC</li>
+            <li>Service discovery: CoreDNS in k8s resolves svc.namespace.svc.cluster.local</li>
+            <li>mDNS disabled in production — use explicit service registry</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb2">
+      <p class="h4">Hybrid Connectivity Options</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <tr><th>Option</th><th>Bandwidth</th><th>Latency</th><th>SLA</th><th>Use Case</th></tr>
+        <tr><td>VPN (IPsec)</td><td>1-10 Gbps</td><td>Variable (internet)</td><td>No SLA</td><td>Dev/staging, small offices, backup path</td></tr>
+        <tr><td>Dedicated Interconnect / Direct Connect / ExpressRoute</td><td>10-100 Gbps</td><td>~5ms to PoP</td><td>99.99%</td><td>Production data transfer, regulated workloads</td></tr>
+        <tr><td>Partner Interconnect / Hosted Connect</td><td>50 Mbps–10 Gbps</td><td>~10ms</td><td>99.9%</td><td>Locations without direct PoP access</td></tr>
+        <tr><td>Cloud Interconnect + VPN (HA)</td><td>10 Gbps + backup</td><td>Low primary / failover to internet</td><td>99.99%</td><td>Maximum HA hybrid architecture</td></tr>
+      </table></div>
+    </div>
+
+    <div class="card">
+      <p class="h4">CDN & Edge Architecture</p>
+      <div class="two-col mt1">
+        <div>
+          <ul class="list-plain">
+            <li>Cache-Control headers govern CDN behaviour — architect sets defaults</li>
+            <li>Cache keys: URL + Vary headers (accept-encoding, accept-language)</li>
+            <li>Origin shield: single layer between CDN edge and origin — reduces origin load 10-100×</li>
+            <li>Signed URLs / Cookies for protected content — short TTL (15min)</li>
+            <li>Custom error pages cached at edge — shields origin during outages</li>
+          </ul>
+        </div>
+        <div>
+          <ul class="list-plain">
+            <li>TLS 1.3 mandatory at edge; disable 1.0/1.1 on all origin configs</li>
+            <li>HSTS preload with max-age≥31536000 for public domains</li>
+            <li>Edge compute (CloudFront Functions, Cloud CDN edge, Workers) for auth, redirects, A/B</li>
+            <li>CDN purge strategy: tag-based (surrogate keys) over full invalidation</li>
+            <li>WAF rules at edge, not origin — stop attacks before bandwidth cost</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DATABASES -->
+  <div class="sub-panel" id="infra-db">
+    <div class="card mb2">
+      <p class="section-eyebrow">Database Architecture</p>
+      <p class="h3">Selection Framework</p>
+      <div class="tbl-wrap mt2"><table class="tbl">
+        <tr><th>Type</th><th>Engine Examples</th><th>Choose When</th><th>Key Trade-off</th></tr>
+        <tr><td><span class="badge bv">Relational</span></td><td>PostgreSQL, MySQL, Spanner, Aurora</td><td>ACID required, complex joins, normalized schema</td><td>Horizontal write scale is hard</td></tr>
+        <tr><td><span class="badge bb">Document</span></td><td>Firestore, MongoDB, Cosmos DB</td><td>Flexible schema, nested structures, rapid iteration</td><td>No cross-document ACID transactions</td></tr>
+        <tr><td><span class="badge bg">Key-Value</span></td><td>DynamoDB, Redis, Bigtable</td><td>Single-digit ms latency, known access patterns, massive scale</td><td>Ad-hoc queries require full scan</td></tr>
+        <tr><td><span class="badge ba">Time-Series</span></td><td>InfluxDB, Timestream, BigQuery</td><td>Metrics, IoT, financial tick data, append-heavy</td><td>Complex aggregation, retention policies</td></tr>
+        <tr><td><span class="badge br">Graph</span></td><td>Neo4j, Neptune</td><td>Relationship traversal, fraud detection, knowledge graphs</td><td>Not general-purpose; niche expertise</td></tr>
+        <tr><td><span class="badge bc">Search</span></td><td>Elasticsearch, OpenSearch, Typesense</td><td>Full-text search, faceting, log analysis</td><td>Source-of-truth anti-pattern — keep in sync with primary</td></tr>
+      </table></div>
+    </div>
+
+    <div class="two-col mb2">
+      <div class="card-sm">
+        <p class="h4">Replication Topologies</p>
+        <ul class="list-plain mt1">
+          <li><strong style="color:var(--t-accent)">Single Primary + Read Replicas</strong> — synchronous replication lag typically &lt;100ms</li>
+          <li><strong style="color:var(--t-accent)">Multi-Primary (Galera/Aurora)</strong> — all nodes writable, conflict resolution required</li>
+          <li><strong style="color:var(--t-accent)">Global Tables (DynamoDB/Spanner)</strong> — active-active cross-region, strong consistency options</li>
+          <li><strong style="color:var(--t-accent)">Logical Replication (Postgres)</strong> — selective table replication to analytics / CDC pipelines</li>
+          <li>Replica lag monitoring is an SLI — alert at 10s, page at 60s for financial data</li>
+          <li>Promote replica procedure must be rehearsed quarterly — failover time matters</li>
+        </ul>
+      </div>
+      <div class="card-sm">
+        <p class="h4">CAP Theorem Applied</p>
+        <ul class="list-plain mt1">
+          <li><strong style="color:var(--t-accent)">CP systems</strong> — HBase, Zookeeper, etcd — choose consistency, sacrifice availability on partition</li>
+          <li><strong style="color:var(--t-accent)">AP systems</strong> — Cassandra, CouchDB, DynamoDB (default) — choose availability, eventual consistency</li>
+          <li><strong style="color:var(--t-accent)">CA systems</strong> — Traditional RDBMS — consistent + available but can't handle network partition</li>
+          <li>PACELC extends CAP: even without partition, latency vs. consistency trade-off remains</li>
+          <li>Architect decision: what's the cost of reading stale data vs. being unavailable?</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card mb2">
+      <p class="h4">Connection & Performance Patterns</p>
+      <div class="two-col mt1">
+        <div>
+          <ul class="list-plain">
+            <li><strong style="color:var(--t-accent)">Connection Pooling</strong> — PgBouncer (Postgres), ProxySQL (MySQL) — never connect directly from Lambda/Functions</li>
+            <li><strong style="color:var(--t-accent)">Read/Write Splitting</strong> — writes to primary, reads from replicas via proxy layer</li>
+            <li><strong style="color:var(--t-accent)">Sharding</strong> — horizontal partitioning by shard key; choose carefully — resharding is painful</li>
+            <li><strong style="color:var(--t-accent)">Caching Layer</strong> — Redis in front of DB; cache-aside or write-through pattern</li>
+          </ul>
+        </div>
+        <div>
+          <ul class="list-plain">
+            <li><strong style="color:var(--t-accent)">Query Optimization</strong> — EXPLAIN ANALYZE; index on high-cardinality filter columns</li>
+            <li><strong style="color:var(--t-accent)">N+1 Problem</strong> — use JOIN or DataLoader batching; ORM default is dangerous</li>
+            <li><strong style="color:var(--t-accent)">Slow Query Log</strong> — threshold 100ms; tune or index anything above in production</li>
+            <li><strong style="color:var(--t-accent)">Vacuum / ANALYZE</strong> — Postgres autovacuum tuning critical for write-heavy tables</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="h4">Backup, Recovery & Data Lifecycle</p>
+      <div class="two-col mt1">
+        <div>
+          <ul class="list-plain">
+            <li>RPO / RTO must be defined per service, not per database engine</li>
+            <li>Point-in-Time Recovery (PITR): WAL streaming enables recovery to any second</li>
+            <li>Test restores monthly — backup without restore test = no backup</li>
+            <li>Cross-region backup replication for tier-1 data stores</li>
+            <li>Immutable backup storage (WORM) for regulated data</li>
+          </ul>
+        </div>
+        <div>
+          <ul class="list-plain">
+            <li>Data tiering: hot → warm → cold → archive (S3 Glacier/Coldline)</li>
+            <li>Retention policies automated — legal hold exceptions handled via tagging</li>
+            <li>Data classification labels (PII, PCI, PHI) drive encryption and access requirements</li>
+            <li>Schema migrations: backward-compatible always — expand/contract pattern</li>
+            <li>Blue/green schema migration for zero-downtime column changes</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MULTI-CLOUD -->
+  <div class="sub-panel" id="infra-multi">
+    <div class="card mb2">
+      <p class="section-eyebrow">Multi-Cloud & Hybrid</p>
+      <p class="h3">When to Go Multi-Cloud</p>
+      <div class="two-col mt2">
+        <div class="card-sm">
+          <p class="h4">Valid Reasons</p>
+          <ul class="list-plain mt1">
+            <li>Regulatory: data residency requires specific geography only one cloud has</li>
+            <li>Vendor lock-in risk on mission-critical workloads</li>
+            <li>Best-of-breed: GCP BigQuery + AWS SageMaker combination</li>
+            <li>M&amp;A: two companies on different clouds that need to communicate</li>
+            <li>Disaster recovery to a second provider (cloud region outage coverage)</li>
+          </ul>
+        </div>
+        <div class="card-sm">
+          <p class="h4">Invalid Reasons</p>
+          <ul class="list-plain mt1">
+            <li>"Avoid vendor lock-in" as a goal in itself — abstraction has its own cost</li>
+            <li>Cost arbitrage — operational complexity usually exceeds savings</li>
+            <li>Feature parity chasing — most features converge across providers</li>
+            <li>Team preference — standardization beats optionality at small scale</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb2">
+      <p class="h4">Control Plane Options</p>
+      <div class="tbl-wrap mt1"><table class="tbl">
+        <tr><th>Platform</th><th>Vendor</th><th>Model</th><th>Best For</th></tr>
+        <tr><td>Anthos</td><td>GCP</td><td>GKE-everywhere; config sync, service mesh, policy</td><td>Multi-cloud k8s with Google management plane</td></tr>
+        <tr><td>Azure Arc</td><td>Azure</td><td>Project any server/k8s cluster into Azure ARM</td><td>Enterprises with on-prem Windows/SQL estate</td></tr>
+        <tr><td>AWS Outposts</td><td>AWS</td><td>AWS hardware on-premises; same APIs/console</td><td>Low-latency on-prem with AWS service integration</td></tr>
+        <tr><td>Terraform Cloud</td><td>HashiCorp</td><td>Provider-agnostic IaC state management</td><td>Multi-cloud IaC governance without lock-in</td></tr>
+        <tr><td>Crossplane</td><td>CNCF</td><td>Kubernetes-native cloud resource composition</td><td>GitOps-driven multi-cloud provisioning</td></tr>
+      </table></div>
+    </div>
+
+    <div class="card">
+      <p class="h4">Identity Federation Across Clouds</p>
+      <div class="two-col mt1">
+        <div>
+          <ul class="list-plain">
+            <li>GCP Workload Identity Federation trusts AWS IAM role assertions via STS</li>
+            <li>Azure Workload Identity supports OIDC federation from GCP/AWS</li>
+            <li>Single IdP (Okta / Entra) federates to all three clouds via SAML/OIDC</li>
+            <li>No long-lived cross-cloud credentials — always token exchange</li>
+          </ul>
+        </div>
+        <div>
+          <ul class="list-plain">
+            <li>Network path: dedicated interconnect between clouds (GCP ↔ AWS via Equinix)</li>
+            <li>Latency expectation: 20-60ms inter-cloud vs. &lt;5ms intra-cloud same region</li>
+            <li>DNS: cloud-specific private zones must not overlap — central resolver hub</li>
+            <li>Secrets: replicate to each cloud's native vault on rotation — don't share endpoints</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ══════════════════════════════════════ PAGE: BUILD ══ -->
+<div class="page" id="page-build">
+<div class="container">
+
+  <p class="section-eyebrow">Build</p>
+  <h2 class="section-title mb2">CI/CD · IaC · Kubernetes · Service Mesh · Data</h2>
+
+  <div class="sub-nav" id="sub-build">
+    <button class="sub-btn active" onclick="switchSub('build','cicd',this)">CI/CD</button>
+    <button class="sub-btn" onclick="switchSub('build','iac',this)">IaC</button>
+    <button class="sub-btn" onclick="switchSub('build','k8s',this)">Kubernetes</button>
+    <button class="sub-btn" onclick="switchSub('build','mesh',this)">Service Mesh</button>
+    <button class="sub-btn" onclick="switchSub('build','data',this)">Data & Events</button>
+  </div>
+
+  <!-- CI/CD -->
+  <div class="sub-panel active" id="build-cicd">
+    <div class="acc-item open" id="acc-ci1">
+      <button class="acc-trigger" onclick="toggleAcc('acc-ci1')">Stage 1 — Source & Dependency Audit<svg class="acc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="acc-body">
+        <ul class="checklist">
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Branch protection: required reviews, linear history, no force-push to main</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>SCA — Dependabot or Snyk — block CI on CRITICAL CVEs in dependencies</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>License compliance scan — flag GPL/AGPL in proprietary service dependencies</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>SBOM generation (SPDX or CycloneDX) attached to every build artifact</li>
+          <li><svg class="ci wn" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v5M8 11v1"/></svg>Secret scanning (detect-secrets / truffleHog) as pre-commit hook + CI</li>
+        </ul>
+      </div>
+    </div>
+    <div class="acc-item" id="acc-ci2">
+      <button class="acc-trigger" onclick="toggleAcc('acc-ci2')">Stage 2 — Build & Static Analysis<svg class="acc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="acc-body">
+        <ul class="checklist">
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Reproducible builds — lockfiles committed, base image pinned by digest sha256</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Distroless or scratch base images (gcr.io/distroless/static)</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>SAST — Semgrep or CodeQL — fail on HIGH findings in new code delta</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Container image scan — Trivy — CRITICAL CVE blocks promotion</li>
+          <li><svg class="ci wn" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v5M8 11v1"/></svg>Cosign image signing + attestation before push to registry</li>
+        </ul>
+        <div class="code mt1"><span class="cm"># Multi-stage distroless Dockerfile</span>
+<span class="kw">FROM</span> <span class="st">golang:1.22-alpine@sha256:abc…</span> <span class="kw">AS</span> builder
+<span class="kw">RUN</span> CGO_ENABLED=<span class="vl">0</span> go build -ldflags=<span class="st">"-s -w"</span> -o svc .
+
+<span class="kw">FROM</span> <span class="st">gcr.io/distroless/static-debian12@sha256:xyz…</span>
+<span class="kw">COPY</span> --from=builder /app/svc /svc
+<span class="kw">USER</span> <span class="vl">nonroot:nonroot</span>
+<span class="kw">ENTRYPOINT</span> [<span class="st">"/svc"</span>]</div>
+      </div>
+    </div>
+    <div class="acc-item" id="acc-ci3">
+      <button class="acc-trigger" onclick="toggleAcc('acc-ci3')">Stage 3 — Test Gate<svg class="acc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="acc-body">
+        <ul class="checklist">
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Unit test coverage ≥80% on critical business logic paths</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Integration tests against testcontainers or ephemeral cluster namespace</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Contract tests — Pact or OpenAPI schema validation between services</li>
+          <li><svg class="ci wn" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v5M8 11v1"/></svg>Performance baseline — k6 or Gatling on staging with SLA assertions</li>
+          <li><svg class="ci wn" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v5M8 11v1"/></svg>Mutation testing on financial, auth, and data integrity paths</li>
+        </ul>
+      </div>
+    </div>
+    <div class="acc-item" id="acc-ci4">
+      <button class="acc-trigger" onclick="toggleAcc('acc-ci4')">Stage 4 — Progressive Delivery<svg class="acc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="acc-body">
+        <ul class="checklist">
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Argo Rollouts or Flagger for automated canary promotion</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Metric gates: error rate, p99 latency, saturation before each step</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Auto-rollback when SLO burn rate exceeds 5× baseline</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Feature flags (LaunchDarkly / Flagsmith) decoupled from deployments</li>
+          <li><svg class="ci wn" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v5M8 11v1"/></svg>Deployment record written to CMDB on every successful promotion</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- IaC -->
+  <div class="sub-panel" id="build-iac">
+    <div class="card mb2">
+      <p class="h3">Terraform Module Structure</p>
+      <div class="code mt1"><span class="cm"># Recommended monorepo layout</span>
+infrastructure/
+├── modules/           <span class="cm"># reusable components (versioned)</span>
+│   ├── networking/    <span class="cm"># vpc, subnets, firewall</span>
+│   ├── gke-cluster/
+│   ├── iam-bindings/
+│   ├── observability/
+│   └── secret-manager/
+├── environments/
+│   ├── dev/           <span class="cm"># tfvars + backend.conf</span>
+│   ├── staging/
+│   └── prod/
+├── policies/          <span class="cm"># OPA/Checkov/Sentinel policies</span>
+└── scripts/           <span class="cm"># drift detection, cost estimation</span></div>
+      <ul class="checklist mt2">
+        <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Remote state with locking (GCS, S3, Azure Blob) — no local state in VCS</li>
+        <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Separate workspaces per environment — never shared state between prod/staging</li>
+        <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Policy-as-code gates (OPA conftest, Checkov, tfsec) block PR merge on violations</li>
+        <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Atlantis or Terraform Cloud for PR-based plan/apply with audit trail</li>
+        <li><svg class="ci wn" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v5M8 11v1"/></svg>Drift detection scheduled daily — alert if state diverges from real resources</li>
+        <li><svg class="ci wn" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v5M8 11v1"/></svg>Cost estimation (Infracost) on every PR showing delta vs. main</li>
+      </ul>
+    </div>
+    <div class="two-col">
+      <div class="card-sm">
+        <p class="h4">Module Design Rules</p>
+        <ul class="list-plain mt1">
+          <li>Modules accept input variables; never hardcode IDs or regions</li>
+          <li>Output all resource IDs and self-links from modules</li>
+          <li>Version pin all module sources — never use latest</li>
+          <li>One resource type per module file — easier review and testing</li>
+          <li>Use terraform-docs to auto-generate README</li>
+          <li>Test modules with terratest or tftest</li>
+        </ul>
+      </div>
+      <div class="card-sm">
+        <p class="h4">Alternatives to Terraform</p>
+        <ul class="list-plain mt1">
+          <li><strong style="color:var(--t-accent)">Pulumi</strong> — full programming language (Go/TS/Python); better loops and conditionals</li>
+          <li><strong style="color:var(--t-accent)">AWS CDK</strong> — TypeScript/Python constructs for AWS only; L2/L3 abstractions</li>
+          <li><strong style="color:var(--t-accent)">Bicep/ARM</strong> — Azure native; less verbose than ARM templates</li>
+          <li><strong style="color:var(--t-accent)">Crossplane</strong> — Kubernetes-native; GitOps with k8s control loop</li>
+          <li>Decision: team language familiarity > feature parity for most orgs</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- KUBERNETES -->
+  <div class="sub-panel" id="build-k8s">
+    <div class="card mb2">
+      <p class="section-eyebrow">Kubernetes Internals</p>
+      <p class="h3">Control Plane Components</p>
+      <div class="tbl-wrap mt2"><table class="tbl">
+        <tr><th>Component</th><th>Role</th><th>Architect Must Know</th></tr>
+        <tr><td>kube-apiserver</td><td>All API calls — central admission controller entry point</td><td>Rate limits, audit logging, admission webhooks (validating/mutating)</td></tr>
+        <tr><td>etcd</td><td>Distributed KV — sole source of cluster state</td><td>3 or 5 nodes for quorum; backup etcd before upgrades; encrypt at rest</td></tr>
+        <tr><td>kube-scheduler</td><td>Assigns pods to nodes via predicates + priorities</td><td>Node affinity, taints/tolerations, topology spread constraints</td></tr>
+        <tr><td>kube-controller-manager</td><td>Reconciliation loops — Deployments, ReplicaSets, Endpoints</td><td>Understand reconcile loop; custom controllers via Operator pattern</td></tr>
+        <tr><td>kubelet</td><td>Node agent — runs pods, reports status, probes</td><td>CRI (containerd/cri-o), liveness/readiness/startup probe design</td></tr>
+        <tr><td>CNI (Cilium/Calico)</td><td>Pod networking — IP assignment, policy enforcement</td><td>eBPF vs. iptables; NetworkPolicy enforcement; pod CIDR sizing</td></tr>
+      </table></div>
+    </div>
+
+    <div class="two-col mb2">
+      <div class="card-sm">
+        <p class="h4">Pod Scheduling Controls</p>
+        <ul class="list-plain mt1">
+          <li><strong style="color:var(--t-accent)">Node Affinity</strong> — prefer/require pods on nodes with specific labels (e.g., GPU)</li>
+          <li><strong style="color:var(--t-accent)">Pod Affinity/Anti-affinity</strong> — co-locate or spread pods relative to other pods</li>
+          <li><strong style="color:var(--t-accent)">Taints &amp; Tolerations</strong> — reserve nodes for specific workloads (spot, GPU, infra)</li>
+          <li><strong style="color:var(--t-accent)">Topology Spread Constraints</strong> — spread across zones/nodes; replaces PodAntiAffinity for HA</li>
+          <li><strong style="color:var(--t-accent)">Priority Classes</strong> — higher-priority pods preempt lower-priority on resource contention</li>
+          <li>Production minimum: 3 replicas across 3 AZs with topologySpreadConstraints</li>
+        </ul>
+      </div>
+      <div class="card-sm">
+        <p class="h4">Resource Management</p>
+        <ul class="list-plain mt1">
+          <li>requests = scheduling guarantee; limits = throttle/OOM ceiling</li>
+          <li>CPU limit throttling is frequent and invisible — monitor cpu_throttled_seconds</li>
+          <li>Memory limit breach = OOMKill (SIGKILL) — always set limits on memory</li>
+          <li>Quality of Service: Guaranteed (req=lim) &gt; Burstable &gt; BestEffort</li>
+          <li>LimitRange sets namespace defaults — prevents unlimited resource requests</li>
+          <li>ResourceQuota caps total namespace consumption — multi-tenant protection</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card mb2">
+      <p class="h4">Multi-Tenant Cluster Design</p>
+      <div class="two-col mt1">
+        <div>
+          <ul class="list-plain">
+            <li>Namespace per team/environment — RBAC scoped to namespace</li>
+            <li>NetworkPolicy default-deny in every namespace</li>
+            <li>OPA Gatekeeper or Kyverno for admission policy enforcement</li>
+            <li>Pod Security Standards: Restricted profile on workload namespaces</li>
+            <li>Separate node pools per security boundary (infra vs. app vs. GPU)</li>
+          </ul>
+        </div>
+        <div>
+          <ul class="list-plain">
+            <li>Secrets encryption at rest via KMS provider plugin in etcd</li>
+            <li>External Secrets Operator: sync from Vault/Secret Manager to k8s secrets</li>
+            <li>Audit log → SIEM: log all API calls, filter for sensitive operations</li>
+            <li>Cluster upgrade strategy: blue/green cluster or node pool rolling</li>
+            <li>Cluster version: stay within 2 minor versions of latest stable</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="h4">Operator Pattern</p>
+      <div class="two-col mt1">
+        <div>
+          <ul class="list-plain">
+            <li>CRD (Custom Resource Definition) declares the desired state schema</li>
+            <li>Controller watches CRD events and reconciles actual state to desired</li>
+            <li>Operator SDK (Go/Helm/Ansible) scaffolds controller boilerplate</li>
+            <li>Level 1–5 maturity: Basic Install → Seamless Upgrades → Full Lifecycle</li>
+          </ul>
+        </div>
+        <div>
+          <ul class="list-plain">
+            <li>OperatorHub.io — production-grade operators for Postgres, Kafka, Prometheus</li>
+            <li>Avoid writing custom operators for solved problems — use existing ones</li>
+            <li>Idempotency is mandatory — reconcile loop runs on every watch event</li>
+            <li>Leader election required for multi-replica controller deployments</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SERVICE MESH -->
+  <div class="sub-panel" id="build-mesh">
+    <div class="card mb2">
+      <p class="section-eyebrow">Service Mesh</p>
+      <p class="h3">Control Plane vs. Data Plane</p>
+      <div class="two-col mt2">
+        <div class="card-sm">
+          <p class="h4">Data Plane (Envoy / ztunnel)</p>
+          <ul class="list-plain mt1">
+            <li>Sidecar proxy (Envoy) injected into every pod — intercepts all traffic</li>
+            <li>Handles: mTLS, retries, circuit breaking, traffic shaping, telemetry</li>
+            <li>Ambient mode (Istio 1.18+): L4 ztunnel replaces per-pod sidecar — lower overhead</li>
+            <li>Envoy filters: Lua or WASM for custom header manipulation</li>
+            <li>Resource overhead: ~50-100MB RAM per sidecar — plan for at scale</li>
+          </ul>
+        </div>
+        <div class="card-sm">
+          <p class="h4">Control Plane (Istiod / Linkerd)</p>
+          <ul class="list-plain mt1">
+            <li>Istiod distributes xDS config to all Envoy sidecars</li>
+            <li>Certificate rotation automated — workload certs 24h TTL default</li>
+            <li>Linkerd: simpler, lower overhead; Rust-based proxy; no Envoy dependency</li>
+            <li>Config validated before apply — istioctl analyze catches issues pre-deploy</li>
+            <li>Upgrade: canary control plane upgrade — run two versions simultaneously</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb2">
+      <p class="h4">Traffic Management Rules</p>
+      <div class="two-col mt1">
+        <div>
+          <ul class="list-plain">
+            <li><strong style="color:var(--t-accent)">VirtualService</strong> — routing rules: path, header, weight-based traffic split</li>
+            <li><strong style="color:var(--t-accent)">DestinationRule</strong> — TLS settings, load balancing, circuit breaker, connection pool</li>
+            <li><strong style="color:var(--t-accent)">Gateway</strong> — ingress/egress L7 config — replaces Ingress resource for mesh-aware apps</li>
+            <li><strong style="color:var(--t-accent)">ServiceEntry</strong> — register external services in mesh registry for policy enforcement</li>
+          </ul>
+        </div>
+        <div>
+          <code class="code" style="margin:0">apiVersion: networking.istio.io/v1alpha3
+kind: VirtualService
+spec:
+  http:
+  - match:
+    - headers:
+        canary: {exact: "true"}
+    route:
+    - destination:
+        host: svc
+        subset: v2   <span class="cm"># 100% canary</span>
+  - route:
+    - destination: {host: svc, subset: v1}
+      weight: <span class="vl">90</span>
+    - destination: {host: svc, subset: v2}
+      weight: <span class="vl">10</span></code>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="h4">Security Policies</p>
+      <div class="two-col mt1">
+        <div>
+          <ul class="list-plain">
+            <li><strong style="color:var(--t-accent)">PeerAuthentication</strong> — enforce STRICT mTLS in namespace; deny plaintext</li>
+            <li><strong style="color:var(--t-accent)">AuthorizationPolicy</strong> — RBAC for service-to-service; allow-list by principal and method</li>
+            <li>Default deny-all AuthorizationPolicy in every namespace — explicit allow only</li>
+          </ul>
+        </div>
+        <div>
+          <ul class="list-plain">
+            <li>JWT validation at mesh ingress — delegate to mesh, not app code</li>
+            <li>Mesh observability: Kiali topology graph shows unexpected service connections</li>
+            <li>Egress gateway policy: all outbound must route via named egress — no arbitrary internet</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DATA -->
+  <div class="sub-panel" id="build-data">
+    <div class="card mb2">
+      <p class="section-eyebrow">Data & Event Streaming</p>
+      <p class="h3">Kafka Architecture</p>
+      <div class="two-col mt2">
+        <div class="card-sm">
+          <p class="h4">Core Concepts</p>
+          <ul class="list-plain mt1">
+            <li><strong style="color:var(--t-accent)">Topic</strong> — named stream; partitioned for parallelism</li>
+            <li><strong style="color:var(--t-accent)">Partition</strong> — ordered, immutable log; unit of parallelism and replication</li>
+            <li><strong style="color:var(--t-accent)">Consumer Group</strong> — set of consumers sharing a topic; each partition consumed by one member</li>
+            <li><strong style="color:var(--t-accent)">Offset</strong> — position in partition log; consumer owns its offset commit</li>
+            <li><strong style="color:var(--t-accent)">Replication Factor</strong> — 3 for production; ISR must contain ≥2 replicas</li>
+            <li>Retention: time-based (7 days default) or size-based; compacted topics for latest-value semantics</li>
+          </ul>
+        </div>
+        <div class="card-sm">
+          <p class="h4">Partition Strategy</p>
+          <ul class="list-plain mt1">
+            <li>Partition count drives max consumer parallelism — plan for growth (cannot reduce)</li>
+            <li>Partition key: use entity ID (user ID, order ID) to preserve per-entity ordering</li>
+            <li>Avoid hot partitions — uniform key distribution matters</li>
+            <li>Rule of thumb: partitions = 10× expected consumer count at peak</li>
+            <li>Message ordering guaranteed within partition, not across topic</li>
+            <li>Schema Registry (Confluent/AWS Glue) — Avro/Protobuf schemas versioned; backward/forward compatibility enforced</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb2">
+      <p class="h4">Delivery Guarantees</p>
+      <div class="tbl-wrap mt1"><table class="tbl">
+        <tr><th>Guarantee</th><th>Producer Setting</th><th>Consumer Setting</th><th>Use When</th></tr>
+        <tr><td><span class="badge br">At Most Once</span></td><td>acks=0; retries=0</td><td>Auto-commit before process</td><td>Metrics/logs where loss acceptable</td></tr>
+        <tr><td><span class="badge ba">At Least Once</span></td><td>acks=all; retries=MAX</td><td>Commit after processing</td><td>Default for most event-driven systems; idempotent consumers required</td></tr>
+        <tr><td><span class="badge bg">Exactly Once</span></td><td>enable.idempotence=true; transactional API</td><td>Isolation level: read_committed</td><td>Financial transactions, inventory; 30-50% throughput overhead</td></tr>
+      </table></div>
+    </div>
+
+    <div class="two-col mb2">
+      <div class="card-sm">
+        <p class="h4">Async Messaging Comparison</p>
+        <ul class="list-plain mt1">
+          <li><strong style="color:var(--t-accent)">Kafka</strong> — high throughput, persistent log, replay, exactly-once; complex ops</li>
+          <li><strong style="color:var(--t-accent)">Pub/Sub (GCP)</strong> — serverless, global, at-least-once; no log replay; ordering per key opt-in</li>
+          <li><strong style="color:var(--t-accent)">SQS</strong> — simple queue, 256KB msg limit, FIFO option; AWS-native, no fanout without SNS</li>
+          <li><strong style="color:var(--t-accent)">EventBridge</strong> — event routing/filtering across 200+ AWS services; schema registry built-in</li>
+          <li><strong style="color:var(--t-accent)">NATS</strong> — ultra-low latency (sub-ms), lightweight; JetStream for persistence</li>
+        </ul>
+      </div>
+      <div class="card-sm">
+        <p class="h4">Data Pipeline Patterns</p>
+        <ul class="list-plain mt1">
+          <li><strong style="color:var(--t-accent)">CDC (Change Data Capture)</strong> — Debezium reads Postgres WAL → Kafka → downstream; near-zero lag</li>
+          <li><strong style="color:var(--t-accent)">Lambda Architecture</strong> — batch layer (Spark) + speed layer (Flink/Kafka Streams) + serving layer</li>
+          <li><strong style="color:var(--t-accent)">Kappa Architecture</strong> — stream-only; reprocess by replaying Kafka; simpler to operate</li>
+          <li><strong style="color:var(--t-accent)">Event Sourcing</strong> — Kafka as event store; projections materialized to query stores</li>
+          <li><strong style="color:var(--t-accent)">Outbox Pattern</strong> — write event to DB outbox table in same transaction; relay publishes to Kafka</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="h4">Feature Stores & ML Pipelines</p>
+      <div class="two-col mt1">
+        <div>
+          <ul class="list-plain">
+            <li>Feature store separates feature engineering from model training and serving</li>
+            <li>Online store (Redis/DynamoDB) — low latency for inference time features</li>
+            <li>Offline store (S3/BigQuery) — historical features for training</li>
+            <li>Feast, Tecton, Vertex Feature Store are common platforms</li>
+          </ul>
+        </div>
+        <div>
+          <ul class="list-plain">
+            <li>Point-in-time join prevents feature leakage in training datasets</li>
+            <li>Feature drift monitoring: detect distribution shift before model degradation</li>
+            <li>Metadata lineage: track which features went into which model version</li>
+            <li>Transform code must be identical between training and serving — training-serving skew</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ══════════════════════════════════════ PAGE: RUN ══ -->
+<div class="page" id="page-run">
+<div class="container">
+
+  <p class="section-eyebrow">Run</p>
+  <h2 class="section-title mb2">Observability · Security · Cost · Compliance · AI/ML</h2>
+
+  <div class="sub-nav" id="sub-run">
+    <button class="sub-btn active" onclick="switchSub('run','obs',this)">Observability</button>
+    <button class="sub-btn" onclick="switchSub('run','sec',this)">Security</button>
+    <button class="sub-btn" onclick="switchSub('run','cost',this)">Cost Eng.</button>
+    <button class="sub-btn" onclick="switchSub('run','comp',this)">Compliance</button>
+    <button class="sub-btn" onclick="switchSub('run','aiml',this)">AI/ML Infra</button>
+  </div>
+
+  <!-- OBSERVABILITY -->
+  <div class="sub-panel active" id="run-obs">
+    <div class="card mb2">
+      <p class="section-eyebrow">Three Pillars + Profiling</p>
+      <div class="tbl-wrap mt1"><table class="tbl">
+        <tr><th>Pillar</th><th>Tool Stack</th><th>Key Signals</th><th>Retention</th></tr>
+        <tr><td><span class="badge bb">Metrics</span></td><td>Prometheus + Thanos / VictoriaMetrics / GCM</td><td>RED (Rate/Error/Duration), USE (Util/Saturation/Errors)</td><td>15s scrape; 13mo raw → 5yr downsampled</td></tr>
+        <tr><td><span class="badge bv">Traces</span></td><td>OpenTelemetry SDK → Jaeger / Tempo / Cloud Trace</td><td>Span latency, service graph, critical path, error propagation</td><td>7–30 days with tail-based sampling</td></tr>
+        <tr><td><span class="badge bg">Logs</span></td><td>Fluentbit → Cloud Logging / OpenSearch / Loki</td><td>Structured JSON, severity, trace_id correlation, service labels</td><td>30 days hot, 1yr cold (S3/GCS)</td></tr>
+        <tr><td><span class="badge ba">Profiles</span></td><td>Parca / Pyroscope / Cloud Profiler</td><td>CPU flame graphs, heap allocation, goroutine/thread analysis</td><td>30 days; diff profiles between versions</td></tr>
+      </table></div>
+    </div>
+
+    <div class="card mb2">
+      <p class="h4">SLI/SLO Framework</p>
+      <div class="tbl-wrap mt1"><table class="tbl">
+        <tr><th>SLI Type</th><th>Measurement</th><th>Recommended SLO</th><th>Alert Window</th></tr>
+        <tr><td><span class="badge bv">Availability</span></td><td>HTTP 2xx+3xx / total</td><td>99.95% (4.4hr/year budget)</td><td>5-min multi-window burn rate</td></tr>
+        <tr><td><span class="badge bb">Latency</span></td><td>p99 request duration</td><td>&lt;300ms p99</td><td>1-hour percentile roll-up</td></tr>
+        <tr><td><span class="badge ba">Error Rate</span></td><td>5xx / total requests</td><td>&lt;0.1%</td><td>Multi-window 5m/1h</td></tr>
+        <tr><td><span class="badge bg">Saturation</span></td><td>CPU / Memory headroom</td><td>&gt;20% headroom</td><td>15-min average</td></tr>
+        <tr><td><span class="badge bc">Queue Depth</span></td><td>Messages pending / consumer lag</td><td>&lt;10k lag</td><td>5-min lag rate of change</td></tr>
+      </table></div>
+      <div class="two-col mt2">
+        <div>
+          <p class="h4">Error Budget Policy</p>
+          <ul class="list-plain mt1">
+            <li>Budget &gt;50%: normal feature velocity</li>
+            <li>Budget 10-50%: reliability work added to sprint backlog</li>
+            <li>Budget &lt;10%: feature freeze — reliability sprint only</li>
+            <li>Budget 0%: incident declared; retrospective within 48h</li>
+          </ul>
+        </div>
+        <div>
+          <p class="h4">Alerting Rules</p>
+          <ul class="list-plain mt1">
+            <li>Page only on SLO violation — not on symptoms (high CPU is not pageable)</li>
+            <li>Multi-burn-rate alert: 5min×14.4 AND 1hr×6 to reduce noise</li>
+            <li>All alerts must link to a runbook — alert without runbook is useless</li>
+            <li>Silence = technical debt — every alert must eventually auto-resolve</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb2">
+      <p class="h4">Structured Log Schema — Required Fields</p>
+      <div class="log-grid">
+        <div class="log-row"><div class="log-ts">2025-11-14T09:41:02Z</div><div class="log-level info">INFO</div><div class="log-msg">Request 200 OK — 42ms — trace:abc123</div><div class="log-svc">api-gateway</div></div>
+        <div class="log-row"><div class="log-ts">2025-11-14T09:41:03Z</div><div class="log-level warn">WARN</div><div class="log-msg">DB pool 87% saturated — high water mark</div><div class="log-svc">order-svc</div></div>
+        <div class="log-row"><div class="log-ts">2025-11-14T09:41:05Z</div><div class="log-level error">ERROR</div><div class="log-msg">Upstream timeout 5000ms — circuit open</div><div class="log-svc">payment-svc</div></div>
+        <div class="log-row"><div class="log-ts">2025-11-14T09:41:07Z</div><div class="log-level debug">DEBUG</div><div class="log-msg">Cache HIT product:sku:A4912 — 0.2ms</div><div class="log-svc">catalog-svc</div></div>
+      </div>
+      <div class="code mt2"><span class="cm"># Required fields on every production log entry</span>
+{
+  <span class="kw">"timestamp"</span>:  <span class="st">"ISO-8601 UTC"</span>,
+  <span class="kw">"severity"</span>:   <span class="st">"DEBUG|INFO|WARNING|ERROR|CRITICAL"</span>,
+  <span class="kw">"service"</span>:    <span class="st">"&lt;service-name&gt;"</span>,
+  <span class="kw">"version"</span>:    <span class="st">"git-sha or semver"</span>,
+  <span class="kw">"trace_id"</span>:   <span class="st">"W3C TraceContext"</span>,
+  <span class="kw">"span_id"</span>:    <span class="st">"parent span id"</span>,
+  <span class="kw">"msg"</span>:        <span class="st">"human-readable message"</span>,
+  <span class="kw">"labels"</span>:     { <span class="st">"env"</span>: <span class="vl">"prod"</span>, <span class="st">"region"</span>: <span class="vl">"us-central1"</span> }
+}</div>
+    </div>
+  </div>
+
+  <!-- SECURITY -->
+  <div class="sub-panel" id="run-sec">
+    <div class="card mb2">
+      <p class="section-eyebrow">Security Architecture</p>
+      <p class="h3">Defense in Depth Layers</p>
+      <div class="timeline mt2">
+        <div class="phase-item">
+          <div class="phase-label">Layer 1</div><div class="phase-title">Perimeter</div>
+          <div class="phase-body">DDoS mitigation (Cloud Armor / WAFv2 / Azure DDoS), anycast IP, rate limiting at edge. Principle: absorb volumetric attacks before they reach origin infrastructure.</div>
+        </div>
+        <div class="phase-item">
+          <div class="phase-label">Layer 2</div><div class="phase-title">Network</div>
+          <div class="phase-body">VPC segmentation, default-deny firewall rules, private subnets for all data stores. No direct internet access from application servers. NAT gateway for controlled egress. VPC Flow Logs mandatory.</div>
+        </div>
+        <div class="phase-item">
+          <div class="phase-label">Layer 3</div><div class="phase-title">Identity & Access</div>
+          <div class="phase-body">Workload identity (no long-lived credentials), MFA for all human access, JIT elevation for privileged operations, quarterly access review. Zero standing privilege as goal.</div>
+        </div>
+        <div class="phase-item">
+          <div class="phase-label">Layer 4</div><div class="phase-title">Workload</div>
+          <div class="phase-body">Distroless containers, non-root user, read-only root filesystem, dropped capabilities. Pod Security Standards: Restricted. Admission webhooks block non-compliant workloads.</div>
+        </div>
+        <div class="phase-item">
+          <div class="phase-label">Layer 5</div><div class="phase-title">Data</div>
+          <div class="phase-body">Encryption at rest (CMEK) and in transit (TLS 1.3). Data classification labels drive access and residency rules. DLP scanning on egress for PII detection. Immutable backup storage (WORM).</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="two-col mb2">
+      <div class="card-sm">
+        <p class="h4">Secret Management</p>
+        <ul class="checklist mt1">
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Zero hardcoded secrets — scan and block in CI</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Vault (HashiCorp) or native cloud vault for dynamic secrets</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Secret rotation automated — test rotation before enabling</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Secrets never in environment variables in plaintext</li>
+          <li><svg class="ci wn" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v5M8 11v1"/></svg>SOPS or Sealed Secrets for GitOps-compatible encrypted secrets</li>
+        </ul>
+      </div>
+      <div class="card-sm">
+        <p class="h4">Runtime Threat Detection</p>
+        <ul class="checklist mt1">
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Falco rules for container syscall anomaly detection</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>GuardDuty / Security Command Center / Defender findings → SIEM</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>CSPM score tracked monthly — regression triggers security sprint</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Vulnerability management SLA: CRIT &lt;24h, HIGH &lt;7d, MED &lt;30d</li>
+          <li><svg class="ci wn" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v5M8 11v1"/></svg>MITRE ATT&CK cloud matrix mapped to detective controls</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="h4">Supply Chain Security (SLSA)</p>
+      <div class="tbl-wrap mt1"><table class="tbl">
+        <tr><th>SLSA Level</th><th>Requirement</th><th>Enforcement</th></tr>
+        <tr><td><span class="badge ba">L1</span></td><td>Build process documented; provenance available</td><td>CI generates build provenance SLSA document</td></tr>
+        <tr><td><span class="badge ba">L2</span></td><td>Hosted build service; signed provenance</td><td>GitHub Actions / Cloud Build with OIDC signing</td></tr>
+        <tr><td><span class="badge bg">L3</span></td><td>Hardened build platform; non-falsifiable provenance</td><td>Hermetic build env; no network access during build</td></tr>
+        <tr><td><span class="badge bg">L4</span></td><td>Two-person review; hermetic reproducible builds</td><td>Fully reproducible by independent party</td></tr>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- COST ENGINEERING -->
+  <div class="sub-panel" id="run-cost">
+    <div class="card mb2">
+      <p class="section-eyebrow">FinOps & Cost Engineering</p>
+      <p class="h3">Pricing Model Comparison</p>
+      <div class="tbl-wrap mt2"><table class="tbl">
+        <tr><th>Model</th><th>Discount</th><th>Commitment</th><th>Best For</th></tr>
+        <tr><td>On-Demand</td><td>0%</td><td>None</td><td>Unpredictable spiky workloads, experiments</td></tr>
+        <tr><td>Reserved / Committed Use</td><td>30-60%</td><td>1 or 3 years</td><td>Stable baseline compute — databases, persistent services</td></tr>
+        <tr><td>Spot / Preemptible</td><td>60-91%</td><td>None (interruptible)</td><td>Batch, ML training, stateless fault-tolerant workloads</td></tr>
+        <tr><td>Savings Plans (AWS)</td><td>Up to 66%</td><td>1 or 3 years flexible</td><td>Mixed EC2/Fargate/Lambda with usage flexibility</td></tr>
+        <tr><td>Sustained Use (GCP)</td><td>Up to 30%</td><td>Automatic — no commitment</td><td>GCE instances running &gt;25% of month</td></tr>
+      </table></div>
+    </div>
+
+    <div class="two-col mb2">
+      <div class="card-sm">
+        <p class="h4">Rightsizing Methodology</p>
+        <ul class="list-plain mt1">
+          <li>Collect 30 days of CPU/memory utilization at p95 percentile</li>
+          <li>Target: p95 utilization at 50-70% of provisioned capacity</li>
+          <li>Compute Optimizer (AWS) / Recommender (GCP) provide automated suggestions</li>
+          <li>VPA in Recommendation mode produces requests/limits for k8s workloads</li>
+          <li>Database: check actual IOPS vs. provisioned; Aurora Serverless v2 for variable load</li>
+          <li>NAT Gateway egress is often the hidden cost driver — audit monthly</li>
+        </ul>
+      </div>
+      <div class="card-sm">
+        <p class="h4">FinOps Framework</p>
+        <ul class="list-plain mt1">
+          <li><strong style="color:var(--t-accent)">Inform</strong> — tag all resources with team, product, environment; enforce via policy</li>
+          <li><strong style="color:var(--t-accent)">Optimize</strong> — rightsize, reserved instances, waste elimination (idle resources)</li>
+          <li><strong style="color:var(--t-accent)">Operate</strong> — weekly cost review meetings; anomaly alerts on 20%+ spike</li>
+          <li>Unit cost metric: cost per 1000 API calls, per active user, per GB stored</li>
+          <li>Showback before chargeback — visibility first, accountability second</li>
+          <li>Cloud cost anomaly detection: AWS Cost Anomaly Detection / BigQuery billing export</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card mb2">
+      <p class="h4">Cost Reduction Patterns</p>
+      <div class="pattern-grid" style="margin-top:8px">
+        <div class="pat-card"><div class="pat-name">Spot + On-Demand Mix</div><div class="pat-desc">Run 70% spot + 30% on-demand for fault-tolerant batch and stateless services. Use interruption handlers to drain gracefully.</div></div>
+        <div class="pat-card"><div class="pat-name">Scale-to-Zero</div><div class="pat-desc">Cloud Run / Knative for dev/staging environments. Scheduled scale-down for non-prod k8s clusters outside business hours.</div></div>
+        <div class="pat-card"><div class="pat-name">S3/GCS Tiering</div><div class="pat-desc">Intelligent-Tiering or Auto-class moves infrequently accessed objects to cheaper storage automatically.</div></div>
+        <div class="pat-card"><div class="pat-name">Data Transfer Optimization</div><div class="pat-desc">Same-region reads from replicas. Compress API responses. CDN for static assets. Cross-region egress is expensive — architect for locality.</div></div>
+        <div class="pat-card"><div class="pat-name">Reserved Capacity Planning</div><div class="pat-desc">Analyze 6-month P75 baseline. Commit 80% of baseline to 1-year reserved. Cover the rest on-demand.</div></div>
+        <div class="pat-card"><div class="pat-name">Resource Tagging Enforcement</div><div class="pat-desc">Deny resource creation without required tags via Org Policy / SCP. Untagged = unattributed = unaccountable.</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="h4">TCO Modeling for Architecture Decisions</p>
+      <div class="two-col mt1">
+        <div>
+          <ul class="list-plain">
+            <li>Compare: managed service cost vs. self-managed ops labour cost</li>
+            <li>Labour rate: 1 FTE-week = $5-10k loaded; factor into build-vs-buy</li>
+            <li>Migration cost: one-time data transfer + re-architecture + testing time</li>
+            <li>Risk cost: outage likelihood × revenue per minute lost</li>
+          </ul>
+        </div>
+        <div>
+          <ul class="list-plain">
+            <li>3-year TCO: include reserved instance break-even curve</li>
+            <li>Cloud credits: negotiate during procurement; $100k–$1M for large commits</li>
+            <li>EDP (Enterprise Discount Program): 5-20% discount on committed annual spend</li>
+            <li>Present TCO as range (optimistic / base / pessimistic) — never a single number</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPLIANCE -->
+  <div class="sub-panel" id="run-comp">
+    <div class="card mb2">
+      <p class="section-eyebrow">Compliance Frameworks</p>
+      <div class="tbl-wrap mt1"><table class="tbl">
+        <tr><th>Framework</th><th>Scope</th><th>Key Technical Controls</th><th>Audit Frequency</th></tr>
+        <tr><td><span class="badge bv">SOC 2 Type II</span></td><td>SaaS — security, availability, confidentiality</td><td>Access controls, encryption, incident response, change management, monitoring</td><td>Annual (12-month observation period)</td></tr>
+        <tr><td><span class="badge br">PCI-DSS v4</span></td><td>Cardholder data environments</td><td>Network segmentation, encryption of CHD, vulnerability scanning, penetration test, key management</td><td>Annual QSA + quarterly ASV scans</td></tr>
+        <tr><td><span class="badge bg">HIPAA</span></td><td>Protected Health Information (PHI)</td><td>BAAs with vendors, PHI encryption, audit logging, minimum necessary access, contingency plans</td><td>Internal audits; no formal certification</td></tr>
+        <tr><td><span class="badge bb">ISO 27001</span></td><td>Information Security Management System</td><td>Risk treatment plan, ISMS scope, control catalogue (Annex A), management review</td><td>Initial certification + annual surveillance</td></tr>
+        <tr><td><span class="badge ba">GDPR / CCPA</span></td><td>Personal data of EU/CA residents</td><td>Data inventory, consent management, right to erasure (logical delete), DPA agreements, breach notification &lt;72h</td><td>Continuous — DPA oversight, no formal cert</td></tr>
+        <tr><td><span class="badge bc">FedRAMP</span></td><td>US federal government cloud systems</td><td>NIST SP 800-53 control set, continuous monitoring, JAB authorization, POA&amp;M tracking</td><td>Annual assessment + monthly ConMon reports</td></tr>
+      </table></div>
+    </div>
+
+    <div class="two-col mb2">
+      <div class="card-sm">
+        <p class="h4">Shared Responsibility Matrix</p>
+        <ul class="list-plain mt1">
+          <li><strong style="color:var(--t-accent)">Cloud Provider</strong> — physical security, hypervisor, global network, managed service availability SLA</li>
+          <li><strong style="color:var(--t-accent)">Customer (always)</strong> — data classification, access control to data, application security, IAM configuration</li>
+          <li><strong style="color:var(--t-accent)">IaaS (EC2/GCE)</strong> — customer owns: OS patching, runtime, app, data, network config</li>
+          <li><strong style="color:var(--t-accent)">PaaS (GKE/EKS)</strong> — customer owns: app, data, network config, k8s RBAC</li>
+          <li><strong style="color:var(--t-accent)">SaaS (Cloud Run/Lambda)</strong> — customer owns: code, data, IAM policies only</li>
+        </ul>
+      </div>
+      <div class="card-sm">
+        <p class="h4">Audit Trail Requirements</p>
+        <ul class="list-plain mt1">
+          <li>CloudTrail / Cloud Audit Logs: all API calls, minimum 7-year retention for financial</li>
+          <li>Data access logs: who read what PII/PHI — separate log stream from application logs</li>
+          <li>Admin activity: separate bucket, WORM lock, no delete permission even to admins</li>
+          <li>Log integrity: CloudTrail log file validation / GCS object versioning</li>
+          <li>Central SIEM: aggregate all logs — no siloed compliance evidence</li>
+          <li>Evidence collection automation: Vanta, Drata, Secureframe reduce manual audit burden</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="h4">Policy-as-Code for Compliance</p>
+      <div class="code mt1"><span class="cm"># OPA/Gatekeeper: enforce encryption on all GCS buckets</span>
+<span class="kw">package</span> storage.encryption
+<span class="fn">deny</span>[msg] {
+  input.resource.type == <span class="st">"storage_bucket"</span>
+  <span class="kw">not</span> input.resource.properties.encryption.defaultKmsKeyName
+  msg := <span class="fn">sprintf</span>(<span class="st">"Bucket %v missing CMEK encryption key"</span>, [input.resource.name])
+}
+
+<span class="cm"># Checkov: block public S3 buckets in Terraform plan</span>
+<span class="cm"># CKV_AWS_20: "Ensure the S3 bucket has access control list (ACL) applied"</span>
+<span class="cm"># Block on PR — never reaches apply stage</span></div>
+    </div>
+  </div>
+
+  <!-- AI/ML -->
+  <div class="sub-panel" id="run-aiml">
+    <div class="card mb2">
+      <p class="section-eyebrow">AI/ML Infrastructure</p>
+      <p class="h3">GPU Node Management</p>
+      <div class="two-col mt2">
+        <div class="card-sm">
+          <p class="h4">Node Pool Architecture</p>
+          <ul class="list-plain mt1">
+            <li>Dedicated node pool per GPU type (T4/A100/H100) — don't mix GPU generations</li>
+            <li>Taints on GPU nodes: nvidia.com/gpu=present:NoSchedule — prevent CPU jobs on expensive nodes</li>
+            <li>DCGM exporter: Prometheus metrics for GPU utilization, memory, temperature, error counts</li>
+            <li>Target GPU utilization &gt;70% before scaling out — empty GPUs are expensive idle compute</li>
+            <li>Multi-instance GPU (MIG): partition A100 into 7 independent instances for smaller workloads</li>
+            <li>Spot GPU nodes for training; on-demand for inference latency SLA</li>
+          </ul>
+        </div>
+        <div class="card-sm">
+          <p class="h4">Model Serving Patterns</p>
+          <ul class="list-plain mt1">
+            <li><strong style="color:var(--t-accent)">Triton Inference Server</strong> — multi-model, multi-framework (TensorRT, ONNX, TF, PyTorch); dynamic batching</li>
+            <li><strong style="color:var(--t-accent)">TorchServe</strong> — PyTorch native; custom handlers; MAR model archive format</li>
+            <li><strong style="color:var(--t-accent)">KServe (k8s)</strong> — standardised inference CRD; canary + shadow deployments for models</li>
+            <li><strong style="color:var(--t-accent)">vLLM</strong> — PagedAttention for LLM inference; 3-24× higher throughput than naive serving</li>
+            <li>Batch inference: async queue → inference workers → results store — decouples traffic spikes</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb2">
+      <p class="h4">MLOps Pipeline</p>
+      <div class="timeline mt2">
+        <div class="phase-item">
+          <div class="phase-label">Step 1</div><div class="phase-title">Data Ingestion & Validation</div>
+          <div class="phase-body">Raw data → Feature pipeline (Spark/Beam) → Feature store. Schema validation (Great Expectations / TFX TFDV) before training. Data lineage tracked in metadata store (ML Metadata / Vertex ML Metadata).</div>
+        </div>
+        <div class="phase-item">
+          <div class="phase-label">Step 2</div><div class="phase-title">Training</div>
+          <div class="phase-body">Distributed training (PyTorch DDP / JAX pjit / Horovod) on GPU cluster. Experiment tracking (MLflow / W&B) for hyperparameters, metrics, and artifacts. Model versioned in model registry on every run.</div>
+        </div>
+        <div class="phase-item">
+          <div class="phase-label">Step 3</div><div class="phase-title">Evaluation & Validation</div>
+          <div class="phase-body">Offline evaluation on held-out test set. Sliced evaluation (performance per demographic / segment). Fairness, bias, and robustness checks. Model must beat champion model on all key metrics before promotion.</div>
+        </div>
+        <div class="phase-item">
+          <div class="phase-label">Step 4</div><div class="phase-title">Deployment & Monitoring</div>
+          <div class="phase-body">Shadow deployment → Canary (5%) → Full traffic. Online evaluation: latency, throughput, error rate. Model monitoring: feature drift (KL divergence), prediction drift, concept drift detection. Automated retraining trigger on drift.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card-sm">
+        <p class="h4">LLM Infrastructure</p>
+        <ul class="list-plain mt1">
+          <li>Model parallelism: Tensor (intra-layer) + Pipeline (inter-layer) for models &gt;70B params</li>
+          <li>Quantization: INT8/INT4 reduces memory 2-4× with &lt;2% quality loss on most tasks</li>
+          <li>KV cache: critical bottleneck — vLLM PagedAttention eliminates fragmentation</li>
+          <li>Prompt caching (Anthropic/OpenAI) — cache prefix up to 90% cost reduction on repeated context</li>
+          <li>Guardrails: output filtering, PII detection, jailbreak detection as middleware</li>
+          <li>Rate limiting: token-based (not request-based) for fair LLM resource allocation</li>
+        </ul>
+      </div>
+      <div class="card-sm">
+        <p class="h4">Platform Options</p>
+        <ul class="list-plain mt1">
+          <li><strong style="color:var(--t-accent)">Vertex AI</strong> (GCP) — managed pipelines, Feature Store, Model Registry, Workbench</li>
+          <li><strong style="color:var(--t-accent)">SageMaker</strong> (AWS) — end-to-end managed; Studio, Pipelines, Model Monitor, HyperPod</li>
+          <li><strong style="color:var(--t-accent)">Azure ML</strong> — MLflow native, AKS inference, responsible AI dashboard</li>
+          <li><strong style="color:var(--t-accent)">Kubeflow</strong> — Kubernetes-native; portable across clouds; higher ops overhead</li>
+          <li>Decision: managed platform for speed; Kubeflow for cloud-agnostic / on-prem hybrid</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ══════════════════════════════════════ PAGE: LEAD ══ -->
+<div class="page" id="page-lead">
+<div class="container">
+
+  <p class="section-eyebrow">Lead</p>
+  <h2 class="section-title mb2">Ops · SRE · Business Skills · Governance</h2>
+
+  <div class="sub-nav" id="sub-lead">
+    <button class="sub-btn active" onclick="switchSub('lead','inc',this)">Incident</button>
+    <button class="sub-btn" onclick="switchSub('lead','sre',this)">SRE</button>
+    <button class="sub-btn" onclick="switchSub('lead','biz',this)">Business</button>
+    <button class="sub-btn" onclick="switchSub('lead','adr',this)">ADR & RFC</button>
+    <button class="sub-btn" onclick="switchSub('lead','prr',this)">PRR</button>
+  </div>
+
+  <!-- INCIDENT -->
+  <div class="sub-panel active" id="lead-inc">
+    <div class="card mb2">
+      <p class="section-eyebrow">Severity Classification</p>
+      <div class="tbl-wrap mt1"><table class="tbl">
+        <tr><th>Severity</th><th>Definition</th><th>Response Time</th><th>Commander</th></tr>
+        <tr><td><span class="badge br">SEV-1</span></td><td>Full outage or data loss — all users affected</td><td>&lt;5 min page; war room 15min</td><td>On-call Lead + VP Eng</td></tr>
+        <tr><td><span class="badge ba">SEV-2</span></td><td>Significant degradation &gt;10% impact, SLO breach</td><td>&lt;15 min page; active 30min</td><td>On-call Lead</td></tr>
+        <tr><td><span class="badge bb">SEV-3</span></td><td>Partial degradation, workaround available</td><td>Business hours, same day</td><td>On-call Engineer</td></tr>
+        <tr><td><span class="badge bv">SEV-4</span></td><td>Minor issue, no user impact, monitoring gap</td><td>Next sprint planning</td><td>Team ownership</td></tr>
+      </table></div>
+    </div>
+
+    <div class="card mb2">
+      <p class="h3">SEV-1/2 Response Runbook</p>
+      <div class="timeline mt2">
+        <div class="phase-item">
+          <div class="phase-label">T+0:00</div><div class="phase-title">Alert Fires — Acknowledge</div>
+          <div class="phase-body">PagerDuty pages IC. Acknowledge within 5 min SLA. Create war room bridge and Slack channel: #inc-YYYYMMDD-N. Declare incident severity immediately — better to downgrade than escalate late.</div>
+        </div>
+        <div class="phase-item">
+          <div class="phase-label">T+0:15</div><div class="phase-title">Roles Assigned — Scope Confirmed</div>
+          <div class="phase-body">IC assigns: Communication Lead (external status), Technical Lead (diagnosis), Scribe (timeline log). Confirm: which services, regions, user segments affected. Silence cascading secondary alerts — focus on primary cause.</div>
+        </div>
+        <div class="phase-item">
+          <div class="phase-label">T+0:30</div><div class="phase-title">Mitigation Over Diagnosis</div>
+          <div class="phase-body">Prefer fast mitigation over root cause. Try in order: rollback last deployment, activate circuit breakers, scale up resources, enable maintenance mode, failover to secondary region. Update status page every 30 min.</div>
+        </div>
+        <div class="phase-item">
+          <div class="phase-label">T+N:00</div><div class="phase-title">Resolution Confirmed</div>
+          <div class="phase-body">Confirm SLIs normal for 30 consecutive minutes. Write initial impact summary. Close war room. Open Jira tickets for all identified root causes tagged SEV-1-followup. Notify stakeholders of resolution.</div>
+        </div>
+        <div class="phase-item">
+          <div class="phase-label">T+48h</div><div class="phase-title">Blameless Post-Mortem Published</div>
+          <div class="phase-body">Timeline, contributing factors, 5-whys analysis, ≥3 actionable items with DRI and hard deadline. Share widely — not just engineering. Signal psychological safety: system failures, not person failures.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="h4">Communication Templates</p>
+      <div class="two-col mt1">
+        <div>
+          <p style="color:var(--t-accent);font-size:var(--ts-xs);font-weight:700;font-family:var(--f-display);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Internal Escalation</p>
+          <div class="code" style="margin:0;font-size:10px">🔴 SEV-1 DECLARED: {service} unavailable
+Time: {time UTC}
+Impact: {N}% of users, {region}
+Last change: {deploy at T-Xm}
+War room: {link}
+Status page: {link}
+IC: @{name}</div>
+        </div>
+        <div>
+          <p style="color:var(--t-accent);font-size:var(--ts-xs);font-weight:700;font-family:var(--f-display);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">External Status Page</p>
+          <div class="code" style="margin:0;font-size:10px">We are investigating an issue
+affecting {feature}. Some users
+may experience {symptom}.
+Our team is actively working on
+a resolution.
+
+Next update: {time + 30min}
+Started: {HH:MM UTC}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SRE -->
+  <div class="sub-panel" id="lead-sre">
+    <div class="card mb2">
+      <p class="section-eyebrow">Site Reliability Engineering</p>
+      <p class="h3">Core Principles</p>
+      <div class="pattern-grid" style="margin-top:var(--s-2)">
+        <div class="pat-card"><div class="pat-icon">📉</div><div class="pat-name">Error Budget Policy</div><div class="pat-desc">Shared ownership between Dev and SRE. Budget depletion triggers reliability sprint. Resets on 28-day rolling window.</div></div>
+        <div class="pat-card"><div class="pat-icon">🔄</div><div class="pat-name">Toil Reduction</div><div class="pat-desc">Cap toil at 50% of on-call engineer time. Every manual step is an automation candidate. Track quarterly in SRE reports.</div></div>
+        <div class="pat-card"><div class="pat-icon">💀</div><div class="pat-name">Chaos Engineering</div><div class="pat-desc">Monthly game days with pre-approved failure injection. Hypothesis → inject → observe → fix. Litmus / Chaos Monkey / Toxiproxy.</div></div>
+        <div class="pat-card"><div class="pat-icon">📋</div><div class="pat-name">Postmortem Culture</div><div class="pat-desc">Every SEV-1/2 within 48h. Blameless. 5-whys root cause. Action items with hard deadlines. Share company-wide.</div></div>
+        <div class="pat-card"><div class="pat-icon">🌊</div><div class="pat-name">Load Shedding</div><div class="pat-desc">Priority queues per request class. Shed low-priority before SLO breach. 503 with Retry-After — never silent drop.</div></div>
+        <div class="pat-card"><div class="pat-icon">🧪</div><div class="pat-name">Continuous Verification</div><div class="pat-desc">Synthetic canaries running production-like flows every 60s. Alert before real user traffic is affected.</div></div>
+        <div class="pat-card"><div class="pat-icon">🏋️</div><div class="pat-name">Capacity Planning</div><div class="pat-desc">Quarterly capacity review. Forecast 6 months. Purchase reserved capacity before headroom &lt;20%. Load test at 2× expected peak.</div></div>
+        <div class="pat-card"><div class="pat-icon">🔍</div><div class="pat-name">On-call Hygiene</div><div class="pat-desc">Max 2 pages per shift. Follow-the-sun rotation. On-call hand-off doc. Oncall compensation or time-in-lieu policy.</div></div>
+        <div class="pat-card"><div class="pat-icon">🗂️</div><div class="pat-name">Runbook Quality</div><div class="pat-desc">Every alert has a runbook link. Runbooks include: diagnosis steps, mitigation options, escalation contacts, decision tree.</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="h4">Chaos Engineering Framework</p>
+      <div class="timeline mt2">
+        <div class="phase-item">
+          <div class="phase-label">Step 1</div><div class="phase-title">Define Steady State</div>
+          <div class="phase-body">Identify the measurable SLI that represents "system is healthy." Confirm current baseline. This is what you're defending, not just trying to break.</div>
+        </div>
+        <div class="phase-item">
+          <div class="phase-label">Step 2</div><div class="phase-title">Form Hypothesis</div>
+          <div class="phase-body">"If we kill 1 pod in service X, we believe p99 latency will remain under 500ms because we have 3 replicas and a 5s readiness probe." Be specific — vague hypotheses teach nothing.</div>
+        </div>
+        <div class="phase-item">
+          <div class="phase-label">Step 3</div><div class="phase-title">Inject Failure (Minimal Blast Radius)</div>
+          <div class="phase-body">Start with lowest-impact failure. Pod kill → node kill → AZ failure → region failure. Never start with region failure in production. Use chaos tools with automated abort conditions.</div>
+        </div>
+        <div class="phase-item">
+          <div class="phase-label">Step 4</div><div class="phase-title">Observe & Learn</div>
+          <div class="phase-body">Did steady state hold? What was the actual blast radius vs. expected? Document every unexpected finding. If hypothesis was wrong — that's the most valuable outcome. Fix before next experiment.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BUSINESS -->
+  <div class="sub-panel" id="lead-biz">
+    <div class="card mb2">
+      <p class="section-eyebrow">Business & Communication Skills</p>
+      <p class="h3">Architecture Communication</p>
+      <div class="two-col mt2">
+        <div class="card-sm">
+          <p class="h4">Stakeholder Communication Levels</p>
+          <ul class="list-plain mt1">
+            <li><strong style="color:var(--t-accent)">C-Suite / Board</strong> — risk, cost, competitive advantage. 1-page. No acronyms. Business outcome framing.</li>
+            <li><strong style="color:var(--t-accent)">VP / Director</strong> — trade-offs, timeline, team impact. 1-slide deck per major decision.</li>
+            <li><strong style="color:var(--t-accent)">Engineering Managers</strong> — dependencies, headcount, cross-team coordination, milestone tracking.</li>
+            <li><strong style="color:var(--t-accent)">Engineers</strong> — technical precision, ADRs, design docs, code review context.</li>
+            <li>Rule: same decision, different abstractions per audience. Never one doc for all.</li>
+          </ul>
+        </div>
+        <div class="card-sm">
+          <p class="h4">Making Architecture Cases</p>
+          <ul class="list-plain mt1">
+            <li>Frame every proposal as: status quo cost → proposed solution cost → risk delta</li>
+            <li>Quantify: "this reduces MTTR by ~40%" beats "improves reliability"</li>
+            <li>Acknowledge trade-offs proactively — decision-makers trust architects who surface risks</li>
+            <li>Include rejected alternatives: shows rigour, prevents re-litigating decisions</li>
+            <li>Reversibility matters: prefer reversible decisions at lower confidence levels</li>
+            <li>Two-pizza rule: if a decision needs more than 8 people, it's too broad — narrow scope</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb2">
+      <p class="h4">Cloud Migration Business Case</p>
+      <div class="tbl-wrap mt1"><table class="tbl">
+        <tr><th>Component</th><th>What to Quantify</th><th>Typical Source</th></tr>
+        <tr><td>Current State Cost</td><td>DC rent, power, hardware refresh, OS licenses, ops headcount</td><td>Finance + IT Asset Management</td></tr>
+        <tr><td>Migration Cost (one-time)</td><td>Re-architecture, data transfer, testing, training, tool licensing</td><td>Engineering estimate × 1.3 buffer</td></tr>
+        <tr><td>Future State Cost</td><td>Cloud spend (3yr reserved baseline), reduced ops headcount, software savings</td><td>Cloud cost calculator + FinOps model</td></tr>
+        <tr><td>Value Creation</td><td>Faster time-to-market, new capabilities enabled, risk reduction ($$ value)</td><td>Product + Business teams</td></tr>
+        <tr><td>Break-even Point</td><td>Month when cumulative savings exceed migration cost</td><td>Model output — typically 18-36 months</td></tr>
+      </table></div>
+    </div>
+
+    <div class="two-col mb2">
+      <div class="card-sm">
+        <p class="h4">Vendor Negotiation</p>
+        <ul class="list-plain mt1">
+          <li>Never negotiate at end of quarter — urgency shifts to vendor's favour</li>
+          <li>Enterprise Discount Programs: 5-20% off list; requires multi-year commit</li>
+          <li>Include egress costs in negotiations — often negotiable for large data volumes</li>
+          <li>Competitive bids: even if not switching, get quotes — leverage matters</li>
+          <li>Credits during PoC phase — negotiate upfront, not after architecture decision</li>
+          <li>SLA: verify the credit is meaningful — 10% of monthly bill for 1hr outage is not enough</li>
+        </ul>
+      </div>
+      <div class="card-sm">
+        <p class="h4">Org Topology for Cloud Teams</p>
+        <ul class="list-plain mt1">
+          <li><strong style="color:var(--t-accent)">Centralized</strong> — single cloud team owns all infra; bottleneck risk; best for &lt;50 eng</li>
+          <li><strong style="color:var(--t-accent)">Federated</strong> — embedded cloud engineers in product teams; consistency risk</li>
+          <li><strong style="color:var(--t-accent)">Platform Team</strong> — internal developer platform + golden paths; scales best; 200+ eng</li>
+          <li>Team Topologies: Stream-aligned + Platform + Enabling + Complicated Subsystem</li>
+          <li>Cognitive load limits: one team should own ≤2 complex services at production scale</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="h4">Career Progression in Cloud Architecture</p>
+      <div class="tbl-wrap mt1"><table class="tbl">
+        <tr><th>Level</th><th>Focus</th><th>Key Skills</th></tr>
+        <tr><td>Cloud Engineer</td><td>Execution — build and operate systems</td><td>Terraform, k8s, CI/CD, one cloud platform deeply</td></tr>
+        <tr><td>Senior Cloud Engineer</td><td>Design — design systems, mentor team</td><td>Multi-cloud, security, cost, incident command</td></tr>
+        <tr><td>Cloud Architect</td><td>Cross-team — architecture decisions, standards</td><td>All domains in this handbook + stakeholder communication</td></tr>
+        <tr><td>Principal/Staff Architect</td><td>Strategic — org-wide technical direction</td><td>Build-vs-buy, TCO, vendor strategy, ADRs, roadmap</td></tr>
+        <tr><td>VP Engineering / CTO</td><td>Org design — people, priorities, culture</td><td>Team topology, hiring, culture, board-level communication</td></tr>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- ADR -->
+  <div class="sub-panel" id="lead-adr">
+    <div class="card mb2">
+      <p class="section-eyebrow">Architecture Decision Records</p>
+      <p class="h3">ADR Format & Process</p>
+      <div class="code mt2"><span class="cm"># ADR-042: Adopt Kafka for event streaming backbone
+Date: 2025-09-12
+Status: Accepted
+Deciders: @arch-team, @platform-team
+
+## Context
+We have 4 services emitting events via HTTP webhooks with no replay,
+ordering guarantees, or fan-out capability. Debugging event loss
+requires production investigation.</span>
+
+<span class="cm">## Decision
+Adopt Kafka (Confluent Cloud) as the central event streaming backbone.
+All new async communication uses Kafka. Existing HTTP webhooks migrated
+within 2 sprints.</span>
+
+<span class="cm">## Consequences
++ Replay capability for debugging and new consumer onboarding
++ Schema Registry enforces compatibility between producers/consumers
++ Ordering per partition key guaranteed
+- Ops complexity: Kafka expertise required on platform team
+- Cost: ~$800/month for Confluent Cloud at current throughput</span>
+
+<span class="cm">## Alternatives Considered
+- Pub/Sub: no replay, weaker ordering guarantees — rejected
+- SQS+SNS: AWS-only, complex fan-out setup — rejected
+- RabbitMQ self-managed: ops burden — rejected</span></div>
+    </div>
+
+    <div class="two-col mb2">
+      <div class="card-sm">
+        <p class="h4">ADR Lifecycle</p>
+        <ul class="list-plain mt1">
+          <li><strong style="color:var(--t-accent)">Proposed</strong> — draft under review; comment period open (48h minimum)</li>
+          <li><strong style="color:var(--t-accent)">Accepted</strong> — approved; becomes the decision all teams follow</li>
+          <li><strong style="color:var(--t-accent)">Superseded</strong> — replaced by newer ADR; old record preserved for context</li>
+          <li><strong style="color:var(--t-accent)">Deprecated</strong> — no longer relevant; technology retired</li>
+          <li>Store in /docs/adr/ in the affected service or platform repo</li>
+          <li>Link ADRs from Jira epics and architecture diagrams</li>
+        </ul>
+      </div>
+      <div class="card-sm">
+        <p class="h4">RFC Process</p>
+        <ul class="list-plain mt1">
+          <li>RFC = larger-scope than ADR; affects multiple teams or months of work</li>
+          <li>Submission: Google Doc or GitHub PR with structured template</li>
+          <li>Review period: 1 week minimum; async comments welcome</li>
+          <li>Design review meeting: present, answer objections, refine</li>
+          <li>Final approval: architect + engineering manager sign-off</li>
+          <li>RFCs become ADRs once accepted — ADR is the permanent record</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="h4">Architecture Review Board (ARB)</p>
+      <div class="two-col mt1">
+        <div>
+          <ul class="list-plain">
+            <li>ARB scope: decisions with cross-team impact, security implications, or cost &gt;$50k/yr</li>
+            <li>Cadence: bi-weekly 60 min; async review for low-stakes decisions</li>
+            <li>Membership: principal engineers, security lead, platform lead, product arch</li>
+            <li>Output: approved ADR or list of objections requiring resolution</li>
+          </ul>
+        </div>
+        <div>
+          <ul class="list-plain">
+            <li>Avoid ARB becoming a bottleneck — golden paths reduce need for one-off review</li>
+            <li>Self-service review: teams follow golden paths without ARB approval</li>
+            <li>Fast-track: 24h async approval for reversible low-risk changes</li>
+            <li>Metrics: track ARB cycle time — if &gt;2 weeks, process is a blocker</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRR -->
+  <div class="sub-panel" id="lead-prr">
+    <div class="card mb2">
+      <p class="section-eyebrow">Production Readiness Review</p>
+      <p class="h3">Go-Live Checklist — No Exceptions</p>
+    </div>
+
+    <div class="two-col mb2">
+      <div class="card-sm">
+        <p class="h4">🏗 Infrastructure</p>
+        <ul class="checklist">
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>All infra provisioned via IaC — zero manual console changes</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Multi-AZ with no single points of failure</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Backup tested — RTO and RPO validated in staging</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>DR runbook written and rehearsed</li>
+          <li><svg class="ci ct" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="M8 5v3M8 11v1"/></svg>CRITICAL: Encryption at rest + in transit all data stores</li>
+          <li><svg class="ci ct" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="M8 5v3M8 11v1"/></svg>CRITICAL: No public data store endpoints</li>
+        </ul>
+      </div>
+      <div class="card-sm">
+        <p class="h4">📊 Observability</p>
+        <ul class="checklist">
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>SLIs defined, instrumented, dashboards live</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Alert routing configured — every alert has an owner</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Runbook linked in every alert definition</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Distributed traces visible in trace UI</li>
+          <li><svg class="ci ct" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="M8 5v3M8 11v1"/></svg>CRITICAL: On-call rotation with escalation policy configured</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="two-col mb2">
+      <div class="card-sm">
+        <p class="h4">🔐 Security</p>
+        <ul class="checklist">
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Threat model reviewed — STRIDE complete</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Penetration test on externally reachable endpoints</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>No HIGH/CRITICAL CVEs in deployed image layers</li>
+          <li><svg class="ci ct" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="M8 5v3M8 11v1"/></svg>CRITICAL: No hardcoded credentials — all via vault</li>
+          <li><svg class="ci ct" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="M8 5v3M8 11v1"/></svg>CRITICAL: Audit logging enabled + tamper-proof</li>
+        </ul>
+      </div>
+      <div class="card-sm">
+        <p class="h4">🚀 Deployment</p>
+        <ul class="checklist">
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Rollback procedure documented and rehearsed</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Feature flags configured for graceful degradation</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Load test passed at 2× expected peak</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Change management ticket approved</li>
+          <li><svg class="ci wn" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v5M8 11v1"/></svg>Smoke test script ready for post-deploy validation</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="two-col mb2">
+      <div class="card-sm">
+        <p class="h4">💰 Cost & Compliance</p>
+        <ul class="checklist">
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>All resources tagged with team, product, environment</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Cost alert configured for 20% spend anomaly</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Compliance requirements confirmed for data classification</li>
+          <li><svg class="ci wn" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v5M8 11v1"/></svg>Data residency requirements validated (GDPR/local law)</li>
+          <li><svg class="ci wn" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v5M8 11v1"/></svg>Reserved capacity purchased for stable baseline</li>
+        </ul>
+      </div>
+      <div class="card-sm">
+        <p class="h4">📐 Architecture</p>
+        <ul class="checklist">
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>ADR written and accepted for major decisions</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Service dependencies mapped (no hidden coupling)</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>API versioning strategy defined</li>
+          <li><svg class="ci ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l3 3 7-7"/></svg>Deprecation policy published for downstream consumers</li>
+          <li><svg class="ci wn" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v5M8 11v1"/></svg>Capacity plan for 6 months at 2× growth</li>
+        </ul>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:center;margin-top:var(--s-4)">
+      <button class="btn btn-primary" onclick="downloadHTML()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+        Download Complete Handbook
+      </button>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     BOTTOM NAV
+     ══════════════════════════════════════════════ -->
+<nav class="bottom-nav" role="navigation" aria-label="Main navigation">
+  <div class="nav-inner">
+    <button class="nav-item active" id="nav-home" onclick="navigate('home')">
+      <div class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M3 12L12 3l9 9M5 10v10a1 1 0 001 1h4v-5h4v5h4a1 1 0 001-1V10"/></svg></div>
+      Home
+    </button>
+    <button class="nav-item" id="nav-infra" onclick="navigate('infra')">
+      <div class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 109 20h9a5 5 0 000-10z"/></svg></div>
+      Infra
+    </button>
+    <button class="nav-item" id="nav-build" onclick="navigate('build')">
+      <div class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 009 9"/></svg></div>
+      Build
+    </button>
+    <button class="nav-item" id="nav-run" onclick="navigate('run')">
+      <div class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg></div>
+      Run
+    </button>
+    <button class="nav-item" id="nav-lead" onclick="navigate('lead')">
+      <div class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+      Lead
+    </button>
+  </div>
+</nav>
+
+<div class="install-banner" id="install-banner">
+  <p style="font-family:var(--f-display);font-weight:700;font-size:var(--ts-sm);margin-bottom:8px">Install Handbook</p>
+  <p style="font-size:var(--ts-xs);color:var(--t-secondary);margin-bottom:12px">Add to home screen for offline access.</p>
+  <div style="display:flex;gap:8px">
+    <button class="btn btn-primary" style="flex:1;justify-content:center;font-size:var(--ts-xs)" onclick="installPWA()">Install</button>
+    <button class="btn btn-ghost" style="font-size:var(--ts-xs)" onclick="dismissInstall()">Later</button>
+  </div>
+</div>
+
+<script>
+/* ── Navigation ─────────────────────────────── */
+function navigate(section) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + section)?.classList.add('active');
+  document.getElementById('nav-' + section)?.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ── Sub-nav ─────────────────────────────────── */
+function switchSub(page, panel, btn) {
+  const prefix = page + '-';
+  document.querySelectorAll('#sub-' + page + ' .sub-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('#page-' + page + ' .sub-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(prefix + panel)?.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ── Accordion ───────────────────────────────── */
+function toggleAcc(id) {
+  const item = document.getElementById(id);
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.acc-item').forEach(a => {
+    a.classList.remove('open');
+    a.querySelector('.acc-trigger')?.setAttribute('aria-expanded','false');
+  });
+  if (!isOpen) {
+    item.classList.add('open');
+    item.querySelector('.acc-trigger')?.setAttribute('aria-expanded','true');
+  }
+}
+
+/* ── PWA Install ─────────────────────────────── */
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault(); deferredInstallPrompt = e;
+  setTimeout(() => document.getElementById('install-banner').classList.add('show'), 3000);
+});
+function installPWA() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.then(() => { deferredInstallPrompt = null; dismissInstall(); });
+  }
+}
+function dismissInstall() { document.getElementById('install-banner').classList.remove('show'); }
+
+/* ── Download ────────────────────────────────── */
+function downloadHTML() {
+  const blob = new Blob([document.documentElement.outerHTML], { type: 'text/html' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'cloud-architect-complete-handbook.html';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/* ── PWA Manifest ────────────────────────────── */
+const manifest = {
+  name: "Cloud Architect's Complete Handbook",
+  short_name: "Cloud Architect",
+  description: "Complete cloud architect knowledge base — 18 domains, GCP/AWS/Azure, 250+ checkpoints",
+  start_url: "/", display: "standalone",
+  background_color: "#0C0816", theme_color: "#1E0A3C",
+  icons: [{ src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='32' fill='%231E0A3C'/%3E%3Cpath d='M48 120L96 48 144 120Z' fill='%237C3AED' stroke='%23A78BFA' stroke-width='2'/%3E%3C/svg%3E", sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" }]
+};
+const mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+document.getElementById('manifest-link').href = URL.createObjectURL(mBlob);
+
+/* ── Service Worker ──────────────────────────── */
+const swCode = `
+const CACHE='cloud-arch-v3';
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/']).catch(()=>{})).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))));
+`;
+if ('serviceWorker' in navigator) {
+  const swBlob = new Blob([swCode], { type: 'application/javascript' });
+  navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(()=>{});
+}
+
+/* ── Keyboard navigation ─────────────────────── */
+const pages = ['home','infra','build','run','lead'];
+document.addEventListener('keydown', e => {
+  const cur = document.querySelector('.nav-item.active')?.id?.replace('nav-','');
+  const idx = pages.indexOf(cur);
+  if (e.key === 'ArrowRight' && idx < pages.length-1) navigate(pages[idx+1]);
+  if (e.key === 'ArrowLeft'  && idx > 0)              navigate(pages[idx-1]);
+});
+</script>
+</body>
+</html>
